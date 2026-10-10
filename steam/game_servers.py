@@ -285,7 +285,7 @@ def _handle_a2s_multi_packet_response(sock, packet):
 
     # decompress response if needed
     if compressed:
-        size, checksum = _unpack_from('<ll', packet, 10)
+        size, checksum = _unpack_from('<lL', packet, 10)
         data = _bz2_decompress(data)
 
         if len(data) != size:
