@@ -547,13 +547,17 @@ class CDNClient:
                 'host_name': hostname
             }, timeout=10)
 
-            if resp is None or resp.header.eresult != EResult.OK:
+            if not resp:
+                raise SteamError(f"Failed to get CDNAuthToken for {app_id}, {depot_id}, {hostname}",
+                                 EResult.Timeout)
+
+            if resp.header.eresult != EResult.OK:
                 if resp.header.eresult == EResult.Fail:
                     # no need authtoken?
                     pass
                 else:
                     raise SteamError(f"Failed to get CDNAuthToken for {app_id}, {depot_id}, {hostname}",
-                                     EResult.Timeout if resp is None else EResult(resp.header.eresult))
+                                     EResult(resp.header.eresult))
 
             self.cdn_auth_tokens.update({app_id:{depot_id:{hostname: {
                 'eresult': resp.header.eresult,
