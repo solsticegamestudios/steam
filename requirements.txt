@@ -5,6 +5,7 @@ vdf @ git+https://github.com/solsticegamestudios/vdf.git@v4.0
 
 # steam[client]
 gevent>=22.10
+gevent<26; python_version < "3.10" # gevent 26 doesn't have wheels for Python 3.9
 protobuf>=5.29.3,<9 # See https://protobuf.dev/support/cross-version-runtime-guarantee/#python
 gevent-eventemitter~=2.1
 wsproto~=1.2
