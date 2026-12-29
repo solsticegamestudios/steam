@@ -27,8 +27,6 @@ interactions:
       - X-eresult, X-error_message
       Connection:
       - keep-alive
-      Content-Length:
-      - '597'
       Content-Type:
       - application/json; charset=UTF-8
       Server:
@@ -73,8 +71,6 @@ interactions:
       - X-eresult, X-error_message
       Connection:
       - keep-alive
-      Content-Length:
-      - '55'
       Content-Type:
       - application/json; charset=UTF-8
       Server:

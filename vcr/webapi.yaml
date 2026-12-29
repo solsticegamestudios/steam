@@ -618,8 +618,6 @@ interactions:
     headers:
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '11304'
       Content-Type:

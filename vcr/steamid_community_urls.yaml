@@ -261,8 +261,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '5089'
       Content-Security-Policy:
@@ -324,8 +322,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '20'
       Content-Security-Policy:
@@ -657,8 +653,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '6442'
       Content-Security-Policy:
@@ -713,8 +707,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '20'
       Content-Security-Policy:
@@ -1046,8 +1038,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '6441'
       Content-Security-Policy:
@@ -1377,8 +1367,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '6440'
       Content-Security-Policy:
@@ -1433,8 +1421,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '20'
       Content-Security-Policy:
@@ -1491,8 +1477,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '20'
       Content-Security-Policy:
@@ -1824,8 +1808,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '6441'
       Content-Security-Policy:
@@ -1880,8 +1862,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '20'
       Content-Security-Policy:
@@ -2812,8 +2792,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '14071'
       Content-Security-Policy:
@@ -2875,8 +2853,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '20'
       Content-Security-Policy:
@@ -3807,8 +3783,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '14071'
       Content-Security-Policy:
@@ -4737,8 +4711,6 @@ interactions:
       - no-cache
       Connection:
       - keep-alive
-      Content-Encoding:
-      - gzip
       Content-Length:
       - '14072'
       Content-Security-Policy:

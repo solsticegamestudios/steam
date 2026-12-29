@@ -137,7 +137,7 @@ class CMClient(EventEmitter):
 
             if isinstance(self.connection, WebsocketConnection):
                 self.cm_servers.bootstrap_from_webapi(cmtype='websockets')
-            elif isinstance(self.connection, TCPConnection):
+            else:
                 if not self.cm_servers.bootstrap_from_webapi():
                     self.cm_servers.bootstrap_from_dns()
 
