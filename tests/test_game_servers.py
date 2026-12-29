@@ -1,4 +1,7 @@
+from binascii import crc32
+from struct import pack
 from unittest import mock
+import bz2
 import socket
 import unittest
 
@@ -62,3 +65,15 @@ class TestA2SRules(unittest.TestCase):
                 b"float": b"21.12"
             },
             rules)
+
+    @mock.patch("socket.socket")
+    def test_returns_rules_from_compressed_response(self, mock_socket_class):
+        response = b"\xff\xff\xff\xffE\x01\0key\0one\0"
+        self.assertGreater(crc32(response), 0x7fffffff)
+
+        mock_socket_class.return_value.recv.side_effect = [
+            b"\xff\xff\xff\xffA\x01\x02\x03\x04",
+            pack("<lLBBLL", -2, 0x80000001, 1, 0, len(response), crc32(response)) + bz2.compress(response)
+        ]
+
+        self.assertEqual({"key": "one"}, a2s_rules(("addr", 1234)))
