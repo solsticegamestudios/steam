@@ -45,7 +45,7 @@ uint32 = struct.Struct('<I')
 uint64 = struct.Struct('<Q')
 int64 = struct.Struct('<q')
 
-def parse_appinfo(fp, mapper=None):
+def parse_appinfo(fp, mapper=dict):
     """Parse appinfo.vdf from the Steam appcache folder
 
     :param fp: file-like object
@@ -205,7 +205,7 @@ def parse_appinfo(fp, mapper=None):
             apps_iter()
             )
 
-def parse_packageinfo(fp, mapper=None):
+def parse_packageinfo(fp, mapper=dict):
     """Parse packageinfo.vdf from the Steam appcache folder
 
     :param fp: file-like object
