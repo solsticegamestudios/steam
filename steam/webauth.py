@@ -163,7 +163,15 @@ class WebAuth:
         except requests.exceptions.RequestException as e:
             raise HTTPError(str(e))
 
-        return res.json()
+        resp = res.json()
+
+        # Steam sends the EResult as a header
+        resp['eresult'] = EResult(int(res.headers.get('x-eresult', EResult.Invalid)))
+
+        if resp['eresult'] in (EResult.RateLimitExceeded, EResult.AccountLoginDeniedThrottle):
+            raise TooManyLoginFailures(resp)
+
+        return resp
 
     def _get_rsa_key(self):
         """Get rsa key to crypt password."""
@@ -213,7 +221,7 @@ class WebAuth:
             self.steam_id = SteamID(resp['response']['steamid'])
             self.allowed_confirmations = [EAuthSessionGuardType(confirm_type['confirmation_type']) for confirm_type in resp['response']['allowed_confirmations']]
         except KeyError as e:
-            if resp.get('response', {}).get('interval') == EResult.InvalidPassword:
+            if resp['eresult'] == EResult.InvalidPassword:
                 raise LoginIncorrect(resp)
             else:
                 raise WebAuthException(e, resp)

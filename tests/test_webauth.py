@@ -5,6 +5,7 @@ from urllib.parse import parse_qs
 import requests
 
 from steam import webauth as wa
+from steam.enums import EResult
 from steam.guard import SteamAuthenticator
 
 class WACase(unittest.TestCase):
@@ -64,6 +65,25 @@ class WACase(unittest.TestCase):
 
             form = parse_qs(send_mock.call_args[0][0].body)
             self.assertEqual(form['code_type'], ['3'])
+
+    @mock.patch('requests.Session.send')
+    def test_login_errors(self, send_mock):
+        for eresult, error in (
+            (EResult.InvalidPassword, wa.LoginIncorrect),
+            (EResult.RateLimitExceeded, wa.TooManyLoginFailures),
+            (EResult.AccountLoginDeniedThrottle, wa.TooManyLoginFailures),
+            (EResult.ServiceUnavailable, wa.WebAuthException),
+        ):
+            resp = send_mock.return_value = requests.Response()
+            resp.status_code = 200
+            resp.headers['x-eresult'] = str(int(eresult))
+            resp._content = b'{"response": {"interval": 5, "extended_error_message": ""}}'
+
+            with self.assertRaises(wa.WebAuthException) as cm:
+                wa.WebAuth('testuser', 'testpass')._startSessionWithCredentials('', 0)
+
+            self.assertIs(type(cm.exception), error)
+            self.assertIn(eresult.name, str(cm.exception))
 
     @vcr.use_cassette('vcr/webauth_user_pass_only_fail.yaml', mode='none', serializer='yaml')
     def test_login_user_and_pass_only_fail(self):
