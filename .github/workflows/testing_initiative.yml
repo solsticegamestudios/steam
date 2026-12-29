@@ -33,17 +33,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-13, windows-latest]
-        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
+        # NOTE: Python 3.8/3.9 aren't available on ubuntu-26.04
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
         no-coverage: [0]
         include:
           - os: ubuntu-24.04
             python-version: pypy3.11
+            # pypy + concurrenct=gevent not supported in coveragepy. See https://github.com/nedbat/coveragepy/issues/560
             no-coverage: 1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up Python Env
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - name: Display Python version
@@ -56,30 +58,6 @@ jobs:
           NOCOV: ${{ matrix.no-coverage }}
         run: |
           make test
-      - name: Upload to Coveralls
-        # pypy + concurrenct=gevent not supported in coveragepy. See https://github.com/nedbat/coveragepy/issues/560
-        if: matrix.no-coverage == 0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COVERALLS_PARALLEL: true
-          COVERALLS_FLAG_NAME: "${{ matrix.os }}_${{ matrix.python-version }}"
-        run: |
-          coveralls --service=github
-
-  coveralls:
-    name: Finish Coveralls
-    needs: test
-    runs-on: ubuntu-24.04
-    container: python:3-slim
-    steps:
-    - name: Install coveralls
-      run: |
-        pip3 install --upgrade coveralls
-    - name: Send coverage finish to coveralls.io
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        coveralls --finish
 
   build-docs:
     runs-on: ${{ matrix.os }}
@@ -89,9 +67,9 @@ jobs:
           - ubuntu-latest
         python-version: ["3.13"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up Python Env
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - name: Display Python version
