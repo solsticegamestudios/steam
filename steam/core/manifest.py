@@ -350,6 +350,10 @@ class DepotManifest:
         :param pattern: unix shell wildcard pattern, see :func:`.fnmatch`
         :type  pattern: str
         """
+        if pattern is not None:
+            # Manifests always use backslashes
+            pattern = pattern.replace('/', '\\')
+
         if not self.filenames_encrypted:
             for mapping in self.payload.mappings:
                 if (pattern is not None

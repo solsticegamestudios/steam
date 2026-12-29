@@ -66,3 +66,14 @@ class TCDepotManifest(unittest.TestCase):
 
         with self.assertRaisesRegex(Exception, "Expecting end of manifest"):
             DepotManifest(v4_manifest(end_magic=0))
+
+    def test_iter_files(self):
+        manifest = DepotManifest()
+
+        for filename, *_ in FILES:
+            manifest.payload.mappings.add(filename=filename)
+
+        self.assertEqual(len(list(manifest.iter_files())), len(FILES))
+
+        for pattern in ('bin/*.cfg', 'bin\\*.cfg', '**/dxsupport.cfg', '**\\dxsupport.cfg'):
+            self.assertEqual([f.filename_raw for f in manifest.iter_files(pattern)], ['bin\\dxsupport.cfg'])
