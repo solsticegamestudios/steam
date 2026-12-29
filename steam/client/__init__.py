@@ -39,6 +39,7 @@ class SteamClient(CMClient, BuiltinBase):
 
     _LOG = logging.getLogger("SteamClient")
     _reconnect_backoff_c = 0
+    _refresh_token = None
     current_jobid = 0
     username = None                    #: username when logged on
     chat_mode = 2                      #: chat mode (0=old chat, 2=new chat)
@@ -319,6 +320,7 @@ class SteamClient(CMClient, BuiltinBase):
             return eresult
 
         self.username = username
+        self._refresh_token = access_token
 
         message = MsgProto(EMsg.ClientLogon)
         message.header.steamid = SteamID(type='Individual', universe='Public')
@@ -365,6 +367,7 @@ class SteamClient(CMClient, BuiltinBase):
 
         self.username = None
         self.login_key = None
+        self._refresh_token = None
 
         message = MsgProto(EMsg.ClientLogon)
         message.header.steamid = SteamID(type='AnonUser', universe='Public')
