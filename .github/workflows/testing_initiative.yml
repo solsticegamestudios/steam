@@ -38,9 +38,12 @@ jobs:
         python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
         no-coverage: [0]
         include:
+          # pypy + concurrenct=gevent not supported in coveragepy. See https://github.com/nedbat/coveragepy/issues/560
           - os: ubuntu-24.04
             python-version: pypy3.11
-            # pypy + concurrenct=gevent not supported in coveragepy. See https://github.com/nedbat/coveragepy/issues/560
+            no-coverage: 1
+          - os: ubuntu-24.04
+            python-version: pypy3.12
             no-coverage: 1
     steps:
       - uses: actions/checkout@v7

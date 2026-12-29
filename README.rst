@@ -14,7 +14,7 @@ A python module for interacting with various parts of Steam_.
 
 A fork of `ValvePython/steam <https://github.com/ValvePython/steam>`_, which has apparently been abandoned.
 
-Currently supports Python ``3.8-3.15`` and PyPy ``3.11``.
+Currently supports Python ``3.8-3.15`` and PyPy ``3.11-3.12``.
 
 Documentation (**WARNING** - out of date): http://steam.readthedocs.io/en/latest/
 
