@@ -196,8 +196,9 @@ class WebAuth:
              'remember_login': '1',
              # with WebBrowser, JWT audience contains just web
              # but with SteamClient, JWT audience contains client and web
-             'platform_type': EAuthTokenPlatformType.SteamClient,
-             'persistence': ESessionPersistence.Persistent,
+             # Enums need int(), otherwise Python 3.10 and older send their name instead of the number
+             'platform_type': int(EAuthTokenPlatformType.SteamClient),
+             'persistence': int(ESessionPersistence.Persistent),
              'website_id': 'Community',
              },
             'IAuthentication',
@@ -266,7 +267,7 @@ class WebAuth:
             'client_id': self.client_id,
             'steamid': self.steam_id,
             'code': code,
-            'code_type': code_type
+            'code_type': int(code_type)
         }
         res = self.send_api_request(data, 'IAuthentication',
                              'UpdateAuthSessionWithSteamGuardCode', 1)
