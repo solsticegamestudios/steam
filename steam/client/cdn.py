@@ -541,11 +541,16 @@ class CDNClient:
         :rtype: str
         """
         def update_cdn_auth_tokens():
-            resp = self.steam.send_um_and_wait('ContentServerDirectory.GetCDNAuthToken#1', {
-                'app_id': app_id,
-                'depot_id': depot_id,
-                'host_name': hostname
-            }, timeout=10)
+            # Try again if Steam doesn't answer in time, otherwise one slow answer ends the whole download
+            for _ in range(3):
+                resp = self.steam.send_um_and_wait('ContentServerDirectory.GetCDNAuthToken#1', {
+                    'app_id': app_id,
+                    'depot_id': depot_id,
+                    'host_name': hostname
+                }, timeout=10)
+
+                if resp:
+                    break
 
             if not resp:
                 raise SteamError(f"Failed to get CDNAuthToken for {app_id}, {depot_id}, {hostname}",
@@ -559,11 +564,11 @@ class CDNClient:
                     raise SteamError(f"Failed to get CDNAuthToken for {app_id}, {depot_id}, {hostname}",
                                      EResult(resp.header.eresult))
 
-            self.cdn_auth_tokens.update({app_id:{depot_id:{hostname: {
+            self.cdn_auth_tokens.setdefault(app_id, {}).setdefault(depot_id, {})[hostname] = {
                 'eresult': resp.header.eresult,
                 'token': resp.body.token or '',
                 'expiration_time': resp.body.expiration_time or 0
-            }}}})
+            }
 
         if app_id not in self.cdn_auth_tokens or \
            depot_id not in self.cdn_auth_tokens[app_id] or \
