@@ -139,6 +139,8 @@ class DepotManifest:
     PROTOBUF_METADATA_MAGIC = 0x1F4812BE
     PROTOBUF_SIGNATURE_MAGIC = 0x1B81B817
     PROTOBUF_ENDOFMANIFEST_MAGIC = 0x32C415AB
+    V4_MAGIC = 0x16349781
+    version = 5  #: version of the manifest format (4 or 5)
 
     def __init__(self, data=None):
         """Represents depot manifest
@@ -235,11 +237,18 @@ class DepotManifest:
 
         data = StructReader(data)
 
-        magic, length = data.unpack('<II')
+        magic = data.unpack('<I')[0]
+
+        if magic == DepotManifest.V4_MAGIC:
+            self._deserialize_v4(data)
+            return
 
         if magic != DepotManifest.PROTOBUF_PAYLOAD_MAGIC:
             raise Exception("Expecting protobuf payload")
 
+        length = data.unpack('<I')[0]
+
+        self.version = 5
         self.payload = ContentManifestPayload()
         self.payload.ParseFromString(data.read(length))
 
@@ -264,8 +273,44 @@ class DepotManifest:
         if magic != DepotManifest.PROTOBUF_ENDOFMANIFEST_MAGIC:
             raise Exception("Expecting end of manifest")
 
+    def _deserialize_v4(self, data):
+        # See https://github.com/SteamRE/SteamKit/blob/master/SteamKit2/SteamKit2/Types/Manifest.cs
+        version = data.unpack('<I')[0]
+
+        if version != 4:
+            raise Exception("Expecting manifest version 4")
+
+        self.version = 4
+        self.payload = ContentManifestPayload()
+        self.metadata = metadata = ContentManifestMetadata()
+        self.signature = ContentManifestSignature()
+
+        metadata.depot_id, metadata.gid_manifest, metadata.creation_time, filenames_encrypted = data.unpack('<IQII')
+        metadata.filenames_encrypted = filenames_encrypted != 0
+        metadata.cb_disk_original, metadata.cb_disk_compressed = data.unpack('<QQ')
+        metadata.unique_chunks, _, mappings_size = data.unpack('<III')
+        metadata.crc_encrypted, metadata.crc_clear, _ = data.unpack('<III')
+
+        mappings_end = data.offset + mappings_size
+
+        while data.offset < mappings_end:
+            mapping = self.payload.mappings.add()
+            mapping.filename = data.read_cstring().decode('utf-8')
+            mapping.size, mapping.flags = data.unpack('<QI')
+            mapping.sha_content, mapping.sha_filename, num_chunks = data.unpack('<20s20sI')
+
+            for _ in range(num_chunks):
+                chunk = mapping.chunks.add()
+                chunk.sha, chunk.crc, chunk.offset = data.unpack('<20sIQ')
+                chunk.cb_original, chunk.cb_compressed = data.unpack('<II')
+
+        magic = data.unpack('<I')[0]
+
+        if magic != DepotManifest.V4_MAGIC:
+            raise Exception("Expecting end of manifest")
+
     def serialize(self, compress=True):
-        """Serialize manifest
+        """Serialize manifest (always as version 5)
 
         :param compress: wether the output should be Zip compressed
         :type  compress: bytes
