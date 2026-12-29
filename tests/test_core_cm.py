@@ -57,7 +57,7 @@ class CMClient_Scenarios(unittest.TestCase):
         self.server_list.__len__.return_value = 10
 
         # run
-        cm = CMClient()
+        cm = CMClient(protocol=CMClient.PROTOCOL_TCP)
 
         with gevent.Timeout(2, False):
             cm.connect(retry=1)
@@ -77,7 +77,7 @@ class CMClient_Scenarios(unittest.TestCase):
         self.server_list.__len__.return_value = 0
 
         # run
-        cm = CMClient()
+        cm = CMClient(protocol=CMClient.PROTOCOL_TCP)
 
         with gevent.Timeout(3, False):
             cm.connect(retry=1)
@@ -103,7 +103,7 @@ class CMClient_Scenarios(unittest.TestCase):
         self.server_list.bootstrap_from_webapi.side_effect = fake_servers
 
         # run
-        cm = CMClient()
+        cm = CMClient(protocol=CMClient.PROTOCOL_TCP)
 
         with gevent.Timeout(3, False):
             cm.connect(retry=1)
@@ -122,7 +122,7 @@ class CMClient_Scenarios(unittest.TestCase):
         self.conn.connect.return_value = True
 
         # run ------------
-        cm = CMClient()
+        cm = CMClient(protocol=CMClient.PROTOCOL_TCP)
         cm.connected = True
         gevent.spawn(cm._recv_messages)
 

@@ -81,7 +81,7 @@ class CMClient(EventEmitter):
     _heartbeat_loop = None
     _LOG = logging.getLogger("CMClient")
 
-    def __init__(self, protocol=PROTOCOL_TCP):
+    def __init__(self, protocol=PROTOCOL_WEBSOCKET):
         self.cm_servers = CMServerList()
 
         if protocol == CMClient.PROTOCOL_WEBSOCKET:
