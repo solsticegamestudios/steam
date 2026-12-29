@@ -675,16 +675,16 @@ class CDNClient:
                     raise SteamError("VZ: CRC32 checksum doesn't match for decompressed data")
             elif data[:3] == b'VSZ':
                 if data[-3:] != b'zsv':
-                    raise SteamError("%s %s VSZ: Invalid footer: %s" % (self.path, chunk_id, repr(data[-2:])))
+                    raise SteamError("%s %s VSZ: Invalid footer: %s" % (depot_id, chunk_id, repr(data[-3:])))
                 if data[3:4] != b'a':
-                    raise SteamError("%s %s VSZ: Invalid version: %s" % (self.path, chunk_id, repr(data[2:3])))
+                    raise SteamError("%s %s VSZ: Invalid version: %s" % (depot_id, chunk_id, repr(data[3:4])))
 
                 crc32_header = struct.unpack_from('<I', data, 4)[0]
                 crc32_footer = struct.unpack_from('<I', data, -15)[0]
                 size_decompressed = struct.unpack_from('<I', data, -11)[0]
                 data = ZSTDDecompress(data[8 : -15])[:size_decompressed]
-                if crc32(data) != crc32_header != crc32_footer:
-                    raise SteamError("%s %s VSZ: CRC32 checksum doesn't match for decompressed data" % (self.path, chunk_id))
+                if crc32(data) != crc32_header or crc32(data) != crc32_footer:
+                    raise SteamError("%s %s VSZ: CRC32 checksum doesn't match for decompressed data" % (depot_id, chunk_id))
             else:
                 with ZipFile(BytesIO(data)) as zf:
                     data = zf.read(zf.filelist[0])
