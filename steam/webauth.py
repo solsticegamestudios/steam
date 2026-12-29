@@ -54,7 +54,7 @@ Example usage:
 
 """
 import json
-from time import time, sleep
+from time import sleep
 from base64 import b64encode
 from getpass import getpass
 import requests
@@ -126,6 +126,10 @@ class WebAuth:
         and maybe we can once upon a time simulate it's REAL behavior.
 
     """
+    # with WebBrowser, JWT audience contains just web
+    # but with SteamClient, JWT audience contains client and web
+    platform_type = EAuthTokenPlatformType.SteamClient
+    website_id = 'Community'
 
     def __init__(self, username='', password=''):
         self.session = make_requests_session()
@@ -194,12 +198,10 @@ class WebAuth:
              'encrypted_password': account_encrypted_password,
              'encryption_timestamp': time_stamp,
              'remember_login': '1',
-             # with WebBrowser, JWT audience contains just web
-             # but with SteamClient, JWT audience contains client and web
              # Enums need int(), otherwise Python 3.10 and older send their name instead of the number
-             'platform_type': int(EAuthTokenPlatformType.SteamClient),
+             'platform_type': int(self.platform_type),
              'persistence': int(ESessionPersistence.Persistent),
-             'website_id': 'Community',
+             'website_id': self.website_id,
              },
             'IAuthentication',
             'BeginAuthSessionViaCredentials',
@@ -455,47 +457,16 @@ class WebAuth:
                 return self.session
 
 
-#TODO: DEPRECATED, must be rewritten, like WebAuth
 class MobileWebAuth(WebAuth):
     """Identical to :class:`WebAuth`, except it authenticates as a mobile device."""
+    # with MobileApp, JWT audience contains mobile and web
+    platform_type = EAuthTokenPlatformType.MobileApp
+    website_id = 'Mobile'
     oauth_token = None  #: holds oauth_token after successful login
 
-    def _send_login(self, password='', captcha='', email_code='',
-                    twofactor_code=''):
-        data = {
-            'username': self.username,
-            "password": b64encode(
-                pkcs1v15_encrypt(self.key, password.encode('ascii'))),
-            "emailauth": email_code,
-            "emailsteamid": str(self.steam_id) if email_code else '',
-            "twofactorcode": twofactor_code,
-            "captchagid": self.captcha_gid,
-            "captcha_text": captcha,
-            "loginfriendlyname": "python-steam webauth",
-            "rsatimestamp": self.timestamp,
-            "remember_login": 'true',
-            "donotcache": int(time() * 100000),
-            "oauth_client_id": "DE45CD61",
-            "oauth_scope": "read_profile write_profile read_client write_client",
-        }
-
-        self.session.cookies.set('mobileClientVersion', '0 (2.1.3)')
-        self.session.cookies.set('mobileClient', 'android')
-
-        try:
-            return self.session.post(
-                'https://steamcommunity.com/login/dologin/', data=data,
-                timeout=15).json()
-        except requests.exceptions.RequestException as e:
-            raise HTTPError(str(e))
-        finally:
-            self.session.cookies.pop('mobileClientVersion', None)
-            self.session.cookies.pop('mobileClient', None)
-
-    def _finalize_login(self, login_response):
-        data = json.loads(login_response['oauth'])
-        self.steam_id = SteamID(data['steamid'])
-        self.oauth_token = data['oauth_token']
+    def _finalizeLogin(self):
+        super()._finalizeLogin()
+        self.oauth_token = self.access_token
 
     def oauth_login(self, oauth_token='', steam_id='', language='english'):
         """Attempts a mobile authenticator login using an oauth token, which can be obtained from a previously logged-in
