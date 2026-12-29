@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 
 from setuptools import setup, find_packages
-from codecs import open
 from os import path
 
 here = path.abspath(path.dirname(__file__))
@@ -12,23 +11,8 @@ with open(path.join(here, 'README.rst'), encoding='utf-8') as f:
                         .replace('projects/steam/badge/?version=latest', 'projects/steam/badge/?version=stable')
 with open(path.join(here, 'steam/__init__.py'), encoding='utf-8') as f:
     __version__ = f.readline().split('"')[1]
-
-# TODO: This should just pull from requirements.txt probably
-install_requires = [
-    'pycryptodomex>=3.21.0',
-    'requests>=2.32.2',
-    'cachetools>=5.5.2',
-    'vdf @ git+https://github.com/solsticegamestudios/vdf.git@v4.0'
-]
-
-install_extras = {
-    'client': [
-        'gevent>=22.10',
-        'protobuf~=5.29.3',
-        'gevent-eventemitter~=2.1',
-        'wsproto~=1.2.0'
-    ],
-}
+with open(path.join(here, 'requirements.txt'), encoding='utf-8') as f:
+    install_requires, client_requires = f.read().split('# steam[client]')
 
 setup(
     name='steam',
@@ -57,6 +41,6 @@ setup(
     keywords='valve steam steamid api webapi steamcommunity',
     packages=['steam'] + ['steam.'+x for x in find_packages(where='steam')],
     install_requires=install_requires,
-    extras_require=install_extras,
+    extras_require={'client': client_requires},
     zip_safe=True,
 )

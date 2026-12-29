@@ -2,6 +2,8 @@ pycryptodomex>=3.21.0
 requests>=2.32.2
 cachetools>=5.5.2
 vdf @ git+https://github.com/solsticegamestudios/vdf.git@v4.0
+
+# steam[client]
 gevent>=22.10
 protobuf~=5.29.3
 gevent-eventemitter~=2.1
