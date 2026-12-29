@@ -136,7 +136,9 @@ class CMClient(EventEmitter):
                 return False
 
             if isinstance(self.connection, WebsocketConnection):
-                self.cm_servers.bootstrap_from_webapi(cmtype='websockets')
+                if not self.cm_servers.bootstrap_from_webapi(cmtype='websockets'):
+                    # Use the same fallback server as SteamKit
+                    self.cm_servers.merge_list([('cmp1-sea1.steamserver.net', 443)])
             else:
                 if not self.cm_servers.bootstrap_from_webapi():
                     self.cm_servers.bootstrap_from_dns()

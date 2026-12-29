@@ -117,6 +117,28 @@ class CMClient_Scenarios(unittest.TestCase):
         mock_emit.assert_called_once_with('connected')
         mock_recv.assert_called_once_with()
 
+    @patch('steam.core.cm.WebsocketConnection.connect', return_value=True)
+    @patch.object(CMClient, '_recv_messages')
+    def test_connect_websocket_auto_discovery_failing(self, mock_recv, mock_connect):
+        # setup
+        self.server_list.__len__.return_value = 0
+
+        def fake_servers(servers):
+            self.server_list.__len__.return_value = len(servers)
+            self.server_list.__iter__.return_value = servers
+
+        self.server_list.merge_list.side_effect = fake_servers
+
+        # run
+        cm = CMClient()
+
+        with gevent.Timeout(3, False):
+            cm.connect(retry=1)
+
+        # verify
+        self.server_list.bootstrap_from_webapi.assert_called_once_with(cmtype='websockets')
+        mock_connect.assert_called_once_with(('cmp1-sea1.steamserver.net', 443))
+
     def test_channel_encrypt_sequence(self):
         # setup
         self.conn.connect.return_value = True
