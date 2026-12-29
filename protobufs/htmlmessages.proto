@@ -11,6 +11,12 @@ enum EJSRegisterMethodType {
 	k_EJSRegisterMethodType_Promise = 3;
 }
 
+enum EAccessibilityContrastMode {
+	k_EBrowserContrastMode_NoPreference = 0;
+	k_EBrowserContrastMode_More = 1;
+	k_EBrowserContrastMode_Less = 2;
+}
+
 message CMsgKeyUp {
 	optional uint32 browser_handle = 1;
 	optional uint32 keyCode = 2;
@@ -75,23 +81,21 @@ message CMsgMouseLeave {
 
 message CMsgBrowserCreate {
 	optional uint32 request_id = 1;
-	optional string useragent = 3;
-	optional string user_css = 5;
-	optional bool native_dropdowns = 6;
-	optional float dpi_scaling = 7;
-	optional bool offscreen = 8 [default = true];
-	optional uint32 initial_width = 9 [default = 0];
-	optional uint32 initial_height = 10 [default = 0];
-	optional string window_icon = 11;
-	optional bool borderless = 12 [default = false];
-	optional string vroverlay_key = 13;
-	optional uint32 browser_type = 14 [default = 0];
-	optional int32 initial_top = 15 [default = -2147483648];
-	optional int32 initial_left = 16 [default = -2147483648];
-	optional bool only_allow_trusted_popups = 17 [default = false];
-	optional string initial_url = 18;
-	optional fixed64 hwnd_parent = 19;
-	optional uint32 creation_flags = 20 [default = 0];
+	optional string useragent = 2;
+	optional string user_css = 3;
+	optional bool native_dropdowns = 4;
+	optional float dpi_scaling = 5;
+	optional uint32 initial_width = 6;
+	optional uint32 initial_height = 7;
+	optional string window_icon = 8;
+	optional string vroverlay_key = 9;
+	optional uint32 browser_type = 10;
+	optional int32 initial_top = 11 [default = -2147483648];
+	optional int32 initial_left = 12 [default = -2147483648];
+	optional bool only_allow_trusted_popups = 13;
+	optional string initial_url = 14;
+	optional fixed64 hwnd_parent = 15;
+	optional uint32 creation_flags = 16;
 }
 
 message CMsgBrowserCreateResponse {
@@ -104,11 +108,19 @@ message CMsgBrowserRemove {
 }
 
 message CMsgSetLocalFileRequestMapping {
+	message ClientAssetRoute {
+		optional int32 type = 1;
+		optional string remote_base_url = 2;
+		optional string fallback_local_path = 3;
+		optional bool mark_used_when_read = 4;
+	}
+
 	message AdditionalRoute {
 		optional string relative_url = 1;
 		optional string local_path = 2;
 		optional string allowed_extensions = 3;
 		optional bool url_rewrite = 4;
+		optional .CMsgSetLocalFileRequestMapping.ClientAssetRoute client_asset = 5;
 	}
 
 	optional uint32 browser_handle = 1;
@@ -159,9 +171,12 @@ message CMsgBrowserResized {
 	optional double y = 3;
 	optional double width = 4;
 	optional double height = 5;
-	optional double dpi_horizontal = 6;
-	optional double dpi_vertical = 7;
-	optional string display_name = 8;
+	optional bool fullscreen = 6;
+	optional double dpi_horizontal = 7;
+	optional double dpi_vertical = 8;
+	optional string display_name = 9;
+	optional int32 display_width = 10;
+	optional int32 display_height = 11;
 }
 
 message CMsgPostURL {
@@ -176,6 +191,8 @@ message CMsgAddHeader {
 	optional uint32 browser_handle = 1;
 	optional string key = 2;
 	optional string value = 3;
+	optional bool only_send_to_steam = 4;
+	optional bool send_in_xhr = 5;
 }
 
 message CMsgStopLoad {
@@ -326,8 +343,8 @@ message CHTMLHeader {
 message CHTMLPageSecurityInfo {
 	optional bool bIsSecure = 1 [default = false];
 	optional bool bHasCertError = 2 [default = false];
-	optional string issuerName = 3;
-	optional string certName = 4;
+	optional string issuerName = 3 [default = ""];
+	optional string certName = 4 [default = ""];
 	optional int32 certExpiry = 5 [default = 0];
 	optional int32 nCertBits = 6 [default = 0];
 	optional bool bIsEVCert = 7 [default = false];
@@ -349,6 +366,10 @@ message CMsgLoadedRequest {
 message CMsgFavIconURLChanged {
 	optional uint32 browser_handle = 1;
 	repeated string urls = 2;
+}
+
+message CMsgCtrlTabPressed {
+	optional uint32 browser_handle = 1;
 }
 
 message CMsgPageSecurity {
@@ -404,11 +425,7 @@ message CMsgPopupHTMLWindow {
 	optional string name = 9;
 	optional uint64 hwnd = 10;
 	optional uint32 parent_popup_index = 11;
-}
-
-message CMsgPopupHTMLWindowResponse {
-	optional uint32 browser_handle = 1;
-	optional bool bAllow = 2;
+	optional uint32 creation_flags = 12;
 }
 
 message CMsgSetHTMLTitle {
@@ -516,6 +533,8 @@ message CMsgSetSharedPaintBuffers {
 	optional uint64 source_pid = 4;
 	optional uint64 source_handle = 5;
 	optional uint64 handle = 6;
+	repeated uint64 texture_handles = 7;
+	optional uint64 adapter_luid = 9;
 }
 
 message CMsgAckSharedPaintBuffers {
@@ -542,17 +561,6 @@ message CMsgComboNeedsPaint {
 	optional uint64 shared_memory_size = 7 [default = 0];
 }
 
-message CMsgNeedsSharedTexturePaint {
-	optional uint32 browser_handle = 1;
-	optional uint32 share_handle = 2;
-	optional uint32 width = 3;
-	optional uint32 height = 4;
-	optional uint32 scrollx = 5;
-	optional uint32 scrolly = 6;
-	optional float pagescale = 7;
-	optional uint32 pageserial = 8;
-}
-
 message CMsgGetZoom {
 	optional uint32 browser_handle = 1;
 }
@@ -577,33 +585,11 @@ message CMsgLinkAtPositionResponse {
 	optional bool binput = 6;
 }
 
-message CMsgZoomToElementAtPosition {
-	optional uint32 browser_handle = 1;
-	optional uint32 x = 2;
-	optional uint32 y = 3;
-}
-
-message CMsgZoomToElementAtPositionResponse {
-	optional uint32 browser_handle = 1;
-	optional float scale = 2;
-	optional float duration = 3;
-}
-
 message CMsgScalePageToValue {
 	optional uint32 browser_handle = 1;
 	optional float scale = 2;
 	optional float x = 3;
 	optional float y = 4;
-}
-
-message CMsgForcePopupsToDirectHWND {
-	optional uint32 browser_handle = 1;
-	optional bool force_direct_hwnd_popups = 2;
-}
-
-message CMsgScalePageToValueResponse {
-	optional uint32 browser_handle = 1;
-	optional float zoom = 2;
 }
 
 message CMsgSavePageToJPEG {
@@ -724,19 +710,6 @@ message CMsgNodeHasFocus {
 	optional bool bIsMainFrame = 8;
 }
 
-message CMsgZoomToFocusedElement {
-	optional uint32 browser_handle = 1;
-}
-
-message CMsgFocusedNodeText {
-	optional uint32 browser_handle = 1;
-}
-
-message CMsgFocusedNodeTextResponse {
-	optional uint32 browser_handle = 1;
-	optional string value = 2;
-}
-
 message CMsgBuildID {
 	optional uint64 build_id = 1;
 }
@@ -756,16 +729,8 @@ message CMsgUnlockH264 {
 
 message CMsgScreenInformationChanged {
 	optional uint32 browser_handle = 1;
-	optional uint32 override_width = 2;
-	optional uint32 override_height = 3;
-	optional uint32 monitor_left = 4;
-	optional uint32 monitor_top = 5;
-	optional uint32 monitor_right = 6;
-	optional uint32 monitor_bottom = 7;
-	optional uint32 usable_left = 8;
-	optional uint32 usable_top = 9;
-	optional uint32 usable_right = 10;
-	optional uint32 usable_bottom = 11;
+	optional double override_width = 2;
+	optional double override_height = 3;
 }
 
 message CMsgClearAllCookies {
@@ -775,6 +740,10 @@ message CMsgClearAllCookies {
 message CMsgScreenDPI {
 	optional uint32 browser_handle = 1;
 	optional float dpi_scaling = 2;
+}
+
+message CMsgSplashWindow {
+	optional uint64 window = 1;
 }
 
 message CMsgAckScreenDPI {
@@ -852,18 +821,16 @@ message CMsgJSRaiseException {
 	optional string exception = 3;
 }
 
-message CMsgLoadLocalization {
-	optional uint32 browser_handle = 1;
-	optional string localization_path = 2;
-	optional string language = 3;
-}
-
 message CMsgNotifyUserActivation {
 	optional uint32 browser_handle = 1;
 }
 
 message CMsgSetNetFakeLocalSystemState {
 	optional uint32 state = 1;
+}
+
+message CMsgSetSimulatedLatency {
+	optional uint32 latency_ms = 1;
 }
 
 message CMsgDraggableRegionsChanged {
@@ -963,6 +930,15 @@ message CMsgSetTouchGesturesToCancel {
 	repeated uint32 gestures = 2;
 }
 
+message CMsgSetBlockInput {
+	optional uint32 browser_handle = 1;
+	optional bool enabled = 2;
+}
+
+message CMsgInputBlocked {
+	optional uint32 browser_handle = 1;
+}
+
 message CMsgImeSetComposition {
 	optional uint32 browser_handle = 1;
 	optional string text = 2;
@@ -979,8 +955,8 @@ message CMsgImeCancelComposition {
 
 message CMsgImeCompositionRangeChanged {
 	optional uint32 browser_handle = 1;
-	optional uint32 x = 2;
-	optional uint32 y = 3;
+	optional double x = 2;
+	optional double y = 3;
 }
 
 message CMsgInspectElement {
@@ -997,6 +973,12 @@ message CMsgDisableF5 {
 message CMsgStartDownload {
 	optional uint32 browser_handle = 1;
 	optional string url = 2;
+}
+
+message CMsgStartTracing {
+	optional string categories = 1;
+	optional string file = 2;
+	optional uint32 duration_ms = 3;
 }
 
 message CMsgSetWindowStackingOrder {
@@ -1021,6 +1003,10 @@ message CMsgBrowserFocusChanged {
 	optional bool focused = 2;
 }
 
+message CMsgRenderProcessTerminated {
+	optional uint32 browser_handle = 1;
+}
+
 message CMsgSetProtocolBlockList {
 	optional uint32 browser_handle = 1;
 	optional string list = 2;
@@ -1039,6 +1025,10 @@ message CMsgSetSteamBetaName {
 	optional string steam_beta_name = 1;
 }
 
+message CMsgSetSteamID {
+	optional uint64 steam_id = 1;
+}
+
 message CMsgPopupCreated {
 	optional uint32 browser_handle = 1;
 }
@@ -1048,5 +1038,13 @@ message CMsgSetVRKeyboardVisibility {
 	optional bool visible = 2;
 }
 
-message CMsgRestartJSContext {
+message CMsgSetAccessibilitySettings {
+	optional bool reduced_motion_enabled = 1;
+	optional .EAccessibilityContrastMode preferred_contrast = 2 [default = k_EBrowserContrastMode_NoPreference];
+	optional uint32 minimum_font_size = 3;
+}
+
+message CMsgSetBrowserViewDomainRequestMapping {
+	optional string request_domain = 1;
+	optional string default_local_path = 2;
 }

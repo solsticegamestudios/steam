@@ -12,6 +12,12 @@ enum ECloudPendingRemoteOperation {
 	k_ECloudPendingRemoteOperationAppSessionSuspended = 4;
 }
 
+enum EDisplayManagerRGBRange {
+	k_EDisplayManagerRGBRange_Automatic = 0;
+	k_EDisplayManagerRGBRange_Full = 1;
+	k_EDisplayManagerRGBRange_Limited = 2;
+}
+
 enum ESteamDeckKeyboardLayout {
 	k_ESteamDeckKeyboardLayout_QWERTY = 0;
 	k_ESteamDeckKeyboardLayout_Bulgarian = 1;
@@ -73,7 +79,7 @@ message CMsgNetworkDeviceIP4Config {
 }
 
 message CMsgNetworkDeviceIP6Address {
-	optional string ip = 1;
+	optional string ip = 1 [default = ""];
 }
 
 message CMsgNetworkDeviceIP6Config {
@@ -104,6 +110,9 @@ message CMsgNetworkDevicesData {
 				optional string user_name = 7;
 				optional string password = 8;
 				optional int32 strength_raw = 9;
+				optional string band_filter = 10;
+				optional bool has_non_6ghz_channel = 11;
+				optional bool is_saved = 12;
 			}
 
 			repeated .CMsgNetworkDevicesData.Device.Wireless.AP aps = 1;
@@ -142,15 +151,30 @@ message CMsgNetworkDeviceConnect {
 		optional string password = 2;
 	}
 
+	message Wireless {
+		optional string band_filter = 1;
+	}
+
 	optional uint32 device_id = 1 [default = 0];
 	optional .CMsgNetworkDeviceConnect.Credentials credentials = 4;
 	optional .CMsgNetworkDeviceIP4Config ip4 = 5;
 	optional .CMsgNetworkDeviceIP6Config ip6 = 6;
+	optional .CMsgNetworkDeviceConnect.Wireless wireless = 7;
 
 	oneof ap_info {
 		.CMsgNetworkDeviceConnect.KnownAP ap_known = 2;
 		.CMsgNetworkDeviceConnect.CustomAP ap_custom = 3;
 	}
+}
+
+message CMsgNetworkDeviceSetOptions {
+	message Wireless {
+		required uint32 ap_id = 1;
+		optional bool is_autoconnect = 2;
+		optional string band_filter = 3;
+	}
+
+	optional .CMsgNetworkDeviceSetOptions.Wireless wireless = 2;
 }
 
 message CMsgStorageDevicesData {
@@ -256,26 +280,18 @@ message CMsgSystemPerfLimits {
 	optional int32 cpu_governor_manual_max_mhz = 2;
 	optional int32 fsr_sharpness_min = 3;
 	optional int32 fsr_sharpness_max = 4;
-	optional int32 gpu_performance_manual_min_mhz = 5;
-	optional int32 gpu_performance_manual_max_mhz = 6;
 	optional bool perf_overlay_is_standalone = 7;
-	optional bool is_dynamic_vrs_available = 8;
 	optional bool is_manual_display_refresh_rate_available = 9;
-	repeated .EGPUPerformanceLevel gpu_performance_levels_available = 10;
 	optional int32 display_refresh_manual_hz_min = 11;
 	optional int32 display_refresh_manual_hz_max = 12;
 	repeated int32 fps_limit_options = 13;
 	optional int32 tdp_limit_min = 14;
 	optional int32 tdp_limit_max = 15;
-	optional bool is_nis_supported = 16;
-	optional int32 nis_sharpness_min = 17;
-	optional int32 nis_sharpness_max = 18;
 	optional int32 display_external_refresh_manual_hz_min = 19;
 	optional int32 display_external_refresh_manual_hz_max = 20;
 	repeated int32 fps_limit_options_external = 21;
 	optional bool is_vrr_supported = 23;
 	optional bool is_dynamic_refresh_rate_in_steam_supported = 24;
-	optional bool is_split_scaling_and_filtering_supported = 25;
 	repeated .ESplitScalingFilter split_scaling_filters_available = 26;
 	repeated .ESplitScalingScaler split_scaling_scalers_available = 27;
 	optional bool disable_refresh_rate_management = 30;
@@ -283,7 +299,6 @@ message CMsgSystemPerfLimits {
 
 message CMsgSystemPerfSettingsGlobal {
 	optional float diagnostic_update_rate = 1;
-	optional .ESystemServiceState system_trace_service_state = 2 [default = k_ESystemServiceState_Unavailable];
 	optional .ESystemServiceState graphics_profiling_service_state = 3 [default = k_ESystemServiceState_Unavailable];
 	optional .ESystemServiceState perf_overlay_service_state = 4 [default = k_ESystemServiceState_Unavailable];
 	optional .EGraphicsPerfOverlayLevel perf_overlay_level = 5 [default = k_EGraphicsPerfOverlayLevel_Hidden];
@@ -298,7 +313,6 @@ message CMsgSystemPerfSettingsGlobal {
 }
 
 message CMsgSystemPerfSettingsPerApp {
-	optional int32 gpu_performance_manual_mhz = 1;
 	optional int32 fps_limit = 2;
 	optional bool is_variable_resolution_enabled = 3;
 	optional bool is_dynamic_refresh_rate_enabled = 4;
@@ -312,8 +326,6 @@ message CMsgSystemPerfSettingsPerApp {
 	optional bool is_low_latency_mode_enabled = 12;
 	optional int32 display_refresh_manual_hz = 13;
 	optional bool is_game_perf_profile_enabled = 14;
-	optional .EGPUPerformanceLevel gpu_performance_level = 15 [default = k_EGPUPerformanceLevel_Invalid];
-	optional int32 nis_sharpness = 16;
 	optional int32 display_external_refresh_manual_hz = 17;
 	optional int32 fps_limit_external = 18;
 	optional bool is_tearing_enabled = 19;
@@ -494,25 +506,31 @@ message CMsgSystemDisplay {
 	optional bool is_hdr_capable = 16;
 	optional bool is_hdr_output_active = 17;
 	repeated int32 supported_refresh_rates = 18;
+	optional .EDisplayManagerRGBRange rgb_range = 19 [default = k_EDisplayManagerRGBRange_Automatic];
+}
+
+message CMsgSystemDisplayManagerGameResolution {
+	optional uint32 width = 1;
+	optional uint32 height = 2;
 }
 
 message CMsgSystemDisplayManagerState {
 	repeated .CMsgSystemDisplay displays = 1;
 	optional bool is_mode_switching_supported = 2;
 	optional .ESystemDisplayCompatibilityMode compatibility_mode = 3 [default = k_ESystemDisplayCompatibilityMode_Invalid];
+	optional .CMsgSystemDisplayManagerGameResolution game_resolution_override_native = 4;
+	optional .CMsgSystemDisplayManagerGameResolution game_resolution_override_default = 5;
 }
 
 message CMsgSystemDisplayManagerSetMode {
 	optional int32 display_id = 1;
 	optional int32 mode_id = 2;
+	optional .EDisplayManagerRGBRange rgb_range = 3 [default = k_EDisplayManagerRGBRange_Automatic];
 }
 
 message CMsgSystemManagerSettings {
 	optional float idle_backlight_dim_battery_seconds = 1;
 	optional float idle_backlight_dim_ac_seconds = 2;
-	optional float idle_suspend_battery_seconds = 3;
-	optional float idle_suspend_ac_seconds = 4;
-	optional bool idle_suspend_supressed = 5;
 	optional bool is_adaptive_brightness_available = 6;
 	optional bool display_adaptive_brightness_enabled = 7;
 	optional bool display_nightmode_enabled = 10;
@@ -531,7 +549,6 @@ message CMsgSystemManagerSettings {
 	optional float display_backlight_raw = 23;
 	optional float display_brightness_adaptivemin = 24;
 	optional float display_brightness_adaptivemax = 25;
-	optional bool is_wifi_powersave_enabled = 26;
 	optional bool is_fan_control_available = 27;
 	optional .ESystemFanControlMode fan_control_mode = 28 [default = k_SystemFanControlMode_Invalid];
 	optional bool is_display_brightness_available = 29;
@@ -552,9 +569,10 @@ message CMsgSelectOSBranchParams {
 }
 
 message CMsgSystemUpdateProgress {
-	optional float stage_progress = 1;
+	optional float total_progress = 1;
 	optional int64 stage_size_bytes = 2;
 	optional fixed32 rtime_estimated_completion = 3;
+	optional int64 stage_bytes_downloaded = 4;
 }
 
 message CMsgSystemUpdateCheckResult {
@@ -569,6 +587,7 @@ message CMsgSystemUpdateCheckResult {
 
 message CMsgSystemUpdateApplyParams {
 	repeated .EUpdaterType apply_types = 1;
+	repeated .EUpdaterType recheck_types = 2;
 }
 
 message CMsgSystemUpdateApplyResult {
@@ -610,7 +629,7 @@ message CMsgShortcutInfo {
 	optional uint32 override_appid = 8;
 	optional string flatpak_appid = 9;
 	repeated string tags = 10;
-	optional bool is_remote = 11;
+	optional uint64 remote_client_id = 11;
 	optional bool is_hidden = 12;
 	optional bool is_temporary = 13;
 	optional bool is_openvr = 14;
@@ -619,6 +638,12 @@ message CMsgShortcutInfo {
 	optional uint32 rt_last_played_time = 17;
 	optional bool is_devkit_shortcut = 18;
 	optional string devkit_gameid = 19;
+	optional bool remote_launch_available = 20;
+	optional string sortas = 21;
+}
+
+message CMsgShortcutInfos {
+	repeated .CMsgShortcutInfo shorcuts = 1;
 }
 
 message CMsgShortcutAppIds {
@@ -631,7 +656,7 @@ message CMsgMonitorInfo {
 		required string monitor_display_name = 2;
 	}
 
-	required string selected_display_name = 1;
+	required string selected_device_name = 1;
 	repeated .CMsgMonitorInfo.MonitorInfo monitors = 2;
 }
 

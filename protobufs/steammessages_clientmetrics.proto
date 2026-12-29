@@ -113,11 +113,13 @@ message CClientMetrics_ReportClientError_Notification {
 		optional string message = 2;
 		optional uint32 count = 3;
 		optional string context = 4;
+		optional string url = 5;
 	}
 
 	optional string product = 1;
 	optional string version = 2;
 	repeated .CClientMetrics_ReportClientError_Notification.Error errors = 3;
+	repeated string tags = 4;
 }
 
 message CClientMetrics_ClientBootstrap_Notification {
@@ -138,6 +140,8 @@ message CClientMetrics_DownloadRates_Notification {
 		optional uint32 cache_misses = 10;
 		optional uint64 hit_bytes = 11;
 		optional uint64 miss_bytes = 12;
+		optional uint32 chunks_scored = 13;
+		optional double sum_chunk_scores = 14;
 	}
 
 	optional uint32 cell_id = 1;
@@ -199,7 +203,7 @@ message CClientMetrics_ReportClientArgs_Notification {
 	optional bool fps_counter_enabled = 7;
 	optional bool library_low_bandwidth_mode_enabled = 8;
 	optional bool library_low_perf_mode_enabled = 9;
-	optional int32 gr_mode = 10;
+	optional .EGRMode gr_mode = 10 [default = k_EGRMode_Never];
 }
 
 message CClientMetrics_ReportLinuxStats_Notification {
@@ -209,6 +213,16 @@ message CClientMetrics_ReportLinuxStats_Notification {
 	optional int32 launcher_type = 4;
 	optional int32 game_server_appid = 5;
 	optional string process_name = 6;
+	optional int32 kernel_version_major = 7;
+	optional int32 kernel_version_minor = 8;
+}
+
+message CClientMetrics_ReportAccessibilitySettings_Notification {
+	optional float accessibility_desktop_ui_scale = 1;
+	optional bool accessibility_screen_reader_enabled = 2;
+	optional bool accessibility_high_contrast_mode = 3;
+	optional bool accessibility_reduce_motion = 4;
+	optional string accessibility_color_filter_name = 5;
 }
 
 message CClientMetrics_ClipShare_Notification {
@@ -241,6 +255,21 @@ message CClientMetrics_EndGameRecording_Notification {
 	optional bool instant_clip = 5;
 }
 
+message CClientMetrics_GamePerformance_Notification {
+	message FrameRate {
+		optional fixed64 gameid = 1;
+		optional uint32 frame_rate = 2;
+		optional int32 session_seconds = 3;
+		optional uint32 framegen_frame_rate = 4;
+		optional .GamePerformanceSettings game_settings = 5;
+		optional uint32 seconds_since_active = 6;
+		optional uint32 frame_rate_limit = 7;
+	}
+
+	repeated .CClientMetrics_GamePerformance_Notification.FrameRate frame_rates = 2;
+	optional .UserSystemInformation system_info = 3;
+}
+
 service ClientMetrics {
 	rpc ClientAppInterfaceStatsReport (.CClientMetrics_AppInterfaceStats_Notification) returns (.NoResponse);
 	rpc ClientIPv6ConnectivityReport (.CClientMetrics_IPv6Connectivity_Notification) returns (.NoResponse);
@@ -254,7 +283,9 @@ service ClientMetrics {
 	rpc ClientDownloadResponseCodeCounts (.CClientMetrics_ContentDownloadResponse_Counts_Notification) returns (.NoResponse);
 	rpc ReportClientArgs (.CClientMetrics_ReportClientArgs_Notification) returns (.NoResponse);
 	rpc ReportLinuxStats (.CClientMetrics_ReportLinuxStats_Notification) returns (.NoResponse);
+	rpc ReportAccessibilitySettings (.CClientMetrics_ReportAccessibilitySettings_Notification) returns (.NoResponse);
 	rpc ReportClipShare (.CClientMetrics_ClipShare_Notification) returns (.NoResponse);
 	rpc ReportClipRange (.CClientMetrics_ClipRange_Notification) returns (.NoResponse);
 	rpc ReportEndGameRecording (.CClientMetrics_EndGameRecording_Notification) returns (.NoResponse);
+	rpc ReportGamePerformance (.CClientMetrics_GamePerformance_Notification) returns (.NoResponse);
 }

@@ -11,6 +11,7 @@ message CContentBuilder_InitDepotBuild_Request {
 	optional bool for_local_cs = 4;
 	optional string target_branch = 5;
 	optional bool shader_depot = 6;
+	optional uint64 baseline_manifest_id = 7;
 }
 
 message CContentBuilder_InitDepotBuild_Response {
@@ -18,7 +19,7 @@ message CContentBuilder_InitDepotBuild_Response {
 	optional uint32 chunk_size = 2;
 	optional bytes aes_key = 3;
 	optional bytes rsa_key = 4;
-	optional string url_host = 5;
+	optional string deprecated_url_host = 5;
 	optional bool offset_detection_enabled = 6;
 	optional uint32 offset_detection_min_clean_chunk = 7;
 	optional uint32 offset_detection_blast_radius_pre = 8;
@@ -26,6 +27,10 @@ message CContentBuilder_InitDepotBuild_Response {
 	optional uint32 offset_detection_max_distance_pre = 10;
 	optional uint32 offset_detection_max_distance_post = 11;
 	optional uint32 compression_method = 12;
+	optional string download_host = 13;
+	optional uint64 manifest_request_code = 14;
+	optional string chunk_upload_host = 15;
+	optional string manifest_upload_host = 16;
 }
 
 message CContentBuilder_StartDepotUpload_Request {
@@ -64,6 +69,7 @@ message CContentBuilder_FinishDepotUpload_Request {
 message CContentBuilder_FinishDepotUpload_Response {
 	optional uint64 manifestid = 1;
 	optional bool prev_reused = 2;
+	optional uint64 manifest_request_code = 3;
 }
 
 message CContentBuilder_CommitAppBuild_Request {
@@ -77,6 +83,7 @@ message CContentBuilder_CommitAppBuild_Request {
 	optional string build_notes = 4;
 	optional string live_branch = 5;
 	optional bool for_local_cs = 6;
+	optional bool web_upload = 7;
 }
 
 message CContentBuilder_CommitAppBuild_Response {

@@ -46,7 +46,7 @@ enum EStreamControlMessage {
 	k_EStreamControlSetCursorImage = 67;
 	k_EStreamControlDeleteCursor = 68;
 	k_EStreamControlSetTargetFramerate = 69;
-	k_EStreamControlInputLatencyTest = 70;
+	k_EStreamControlInputLatencyTest_OBSOLETE = 70;
 	k_EStreamControlGamepadRumble_OBSOLETE = 71;
 	k_EStreamControlOverlayEnabled = 74;
 	k_EStreamControlInputControllerAttached_OBSOLETE = 75;
@@ -107,14 +107,17 @@ enum EStreamControlMessage {
 	k_EStreamControlShowOnScreenKeyboard = 136;
 	k_EStreamControlControllerConfigMsg = 137;
 	k_EStreamControlControllerPersonalizationUpdate = 138;
-	k_EStreamControlEnableNeptuneData = 139;
-	k_EStreamControlDisableNeptuneData = 140;
-	k_EStreamControlStartNeptuneData = 141;
-	k_EStreamControlStopNeptuneData = 142;
+	k_EStreamControlEnableNeptuneData_OBSOLETE = 139;
+	k_EStreamControlDisableNeptuneData_OBSOLETE = 140;
+	k_EStreamControlStartNeptuneData_OBSOLETE = 141;
+	k_EStreamControlStopNeptuneData_OBSOLETE = 142;
 	k_EStreamControlPauseControllerInput = 143;
 	k_EStreamControlResumeControllerInput = 144;
 	k_EStreamControlVRConnectionReady = 145;
 	k_EStreamControlSetCursorScale = 146;
+	k_EStreamControlCaptureFailed = 147;
+	k_EStreamControlVideoOverflow = 148;
+	k_EStreamControlSetSupportedColorspaces = 149;
 }
 
 enum EStreamVersion {
@@ -134,13 +137,10 @@ enum EStreamAudioCodec {
 enum EStreamVideoCodec {
 	k_EStreamVideoCodecNone = 0;
 	k_EStreamVideoCodecRaw = 1;
-	k_EStreamVideoCodecVP8 = 2;
-	k_EStreamVideoCodecVP9 = 3;
 	k_EStreamVideoCodecH264 = 4;
 	k_EStreamVideoCodecHEVC = 5;
-	k_EStreamVideoCodecORBX1 = 6;
-	k_EStreamVideoCodecORBX2 = 7;
 	k_EStreamVideoCodecAV1 = 8;
+	k_EStreamVideoCodecPyrowave = 9;
 }
 
 enum EStreamQualityPreference {
@@ -151,7 +151,7 @@ enum EStreamQualityPreference {
 }
 
 enum EStreamBitrate {
-	k_EStreamBitrateAutodetect = -1;
+	k_EStreamBitrateAutomatic = -1;
 	k_EStreamBitrateUnlimited = 0;
 }
 
@@ -172,16 +172,34 @@ enum EStreamP2PScope {
 	k_EStreamP2PScopeEveryone = 4;
 }
 
+enum EDisplayStyle {
+	k_EDisplayStyleLetterbox = 0;
+	k_EDisplayStyleStretch = 1;
+	k_EDisplayStyleZoom = 2;
+}
+
+enum EStreamHDRMode {
+	k_EStreamHDRModeAuto = 0;
+	k_EStreamHDRModeOn = 1;
+	k_EStreamHDRModeOff = 2;
+}
+
 enum EStreamHostPlayAudioPreference {
 	k_EStreamHostPlayAudioDefault = 0;
 	k_EStreamHostPlayAudioAlways = 1;
+}
+
+enum EStreamHostDisplaySetting {
+	k_EStreamHostDisplaySettingNone = 0;
+	k_EStreamHostDisplaySettingClient = 1;
+	k_EStreamHostDisplaySettingCustom = 2;
 }
 
 enum EStreamingDataType {
 	k_EStreamingAudioData = 0;
 	k_EStreamingVideoData = 1;
 	k_EStreamingMicrophoneData = 2;
-	k_EStreamingNeptuneData = 3;
+	k_EStreamingNeptuneData_OBSOLETE = 3;
 }
 
 enum EStreamMouseButton {
@@ -218,6 +236,14 @@ enum EStreamActivity {
 	k_EStreamActivityMusic = 5;
 }
 
+enum ECaptureFailedReason {
+	k_ECaptureFailedReasonNone = 0;
+	k_ECaptureFailedReasonUnknown = 1;
+	k_ECaptureFailedReasonPipewireRequired = 2;
+	k_ECaptureFailedReasonPipewirePermissions = 3;
+	k_ECaptureFailedReasonMacOSPermissions = 4;
+}
+
 enum EStreamDataMessage {
 	k_EStreamDataPacket = 1;
 	k_EStreamDataLost = 2;
@@ -227,12 +253,6 @@ enum EAudioFormat {
 	k_EAudioFormatNone = 0;
 	k_EAudioFormat16BitLittleEndian = 1;
 	k_EAudioFormatFloat = 2;
-}
-
-enum EVideoFormat {
-	k_EVideoFormatNone = 0;
-	k_EVideoFormatYV12 = 1;
-	k_EVideoFormatAccel = 2;
 }
 
 enum EStreamStatsMessage {
@@ -397,6 +417,8 @@ message CStreamingClientCaps {
 	repeated .EStreamColorspace supported_colorspaces = 13;
 	repeated .EStreamAudioCodec supported_audio_codecs = 14;
 	repeated .EStreamVideoCodec supported_video_codecs = 15;
+	optional bool can_toggle_fullscreen = 16;
+	optional bool supports_video_frame_header = 17;
 }
 
 message CStreamingClientConfig {
@@ -425,19 +447,38 @@ message CStreamingClientConfig {
 	repeated .CStreamVideoLimit decoder_limit = 24;
 	optional bool enable_unreliable_fec = 25 [default = false];
 	optional bool enable_video_av1 = 26 [default = false];
+	optional bool windowed = 27;
+	optional float window_pixel_density = 28;
+	optional int32 window_width = 29;
+	optional int32 window_height = 30;
+	optional int32 window_position_x = 31;
+	optional int32 window_position_y = 32;
+	optional int32 window_frame_offset_x = 33;
+	optional int32 window_frame_offset_y = 34;
+	optional bool enable_video_pyrowave = 35 [default = false];
+	optional bool pyrowave_custom_bitrate_OBSOLETE = 36;
+	optional int32 pyrowave_custom_bitrate_kbps_OBSOLETE = 37;
+	optional float pyrowave_quality_modifier = 38;
+	optional bool pyrowave_yuv444 = 39;
+	optional int32 pyrowave_bitrate_kbps = 40 [default = -1];
+	optional .EDisplayStyle display_style = 41 [default = k_EDisplayStyleLetterbox];
+	optional .EStreamHDRMode hdr_mode = 42 [default = k_EStreamHDRModeAuto];
 }
 
 message CStreamingServerConfig {
-	optional bool change_desktop_resolution = 1;
-	optional bool dynamically_adjust_resolution_OBSOLETE = 2;
-	optional bool enable_capture_nvfbc = 3;
-	optional bool enable_hardware_encoding_nvidia_OBSOLETE = 4;
-	optional bool enable_hardware_encoding_amd_OBSOLETE = 5;
-	optional bool enable_hardware_encoding_intel_OBSOLETE = 6;
-	optional int32 software_encoding_threads = 7;
-	optional bool enable_traffic_priority = 8;
-	optional .EStreamHostPlayAudioPreference host_play_audio = 9 [default = k_EStreamHostPlayAudioDefault];
-	optional bool enable_hardware_encoding = 10;
+	optional .EStreamHostPlayAudioPreference host_play_audio = 1 [default = k_EStreamHostPlayAudioDefault];
+	optional string custom_display_device = 2;
+	optional .EStreamHostDisplaySetting display_resolution_setting = 3 [default = k_EStreamHostDisplaySettingNone];
+	optional int32 custom_display_resolution_x = 4;
+	optional int32 custom_display_resolution_y = 5;
+	optional .EStreamHostDisplaySetting display_refresh_rate_setting = 6 [default = k_EStreamHostDisplaySettingNone];
+	optional string custom_display_refresh_rate = 7;
+	optional .EStreamHostDisplaySetting display_hdr_setting = 8 [default = k_EStreamHostDisplaySettingNone];
+	optional bool custom_display_hdr = 9;
+	optional bool enable_capture_nvfbc = 10;
+	optional bool enable_hardware_encoding = 11;
+	optional int32 software_encoding_threads = 12;
+	optional bool enable_traffic_priority = 13;
 }
 
 message CNegotiatedConfig {
@@ -456,6 +497,9 @@ message CNegotiationInitMsg {
 	repeated .EStreamVideoCodec supported_video_codecs = 3;
 	optional bool supports_remote_hid = 4;
 	optional bool supports_touch_input = 5;
+	optional int32 os_type = 6;
+	optional int32 gaming_device_type = 7;
+	optional uint32 steamvr_controller_report_version = 8;
 }
 
 message CNegotiationSetConfigMsg {
@@ -484,16 +528,11 @@ message CStartVideoDataMsg {
 	optional bytes codec_data = 3;
 	optional uint32 width = 4;
 	optional uint32 height = 5;
+	optional .EStreamColorspace colorspace = 6 [default = k_EStreamColorspace_Unknown];
+	optional bool video_frame_headers = 7;
 }
 
 message CStopVideoDataMsg {
-}
-
-message CStartNeptuneDataMsg {
-	required uint32 channel = 1;
-}
-
-message CStopNeptuneDataMsg {
 }
 
 message CRecordedInput {
@@ -519,11 +558,6 @@ message CRecordedInputStream {
 	repeated .CRecordedInput entries = 1;
 }
 
-message CInputLatencyTestMsg {
-	required uint32 input_mark = 1;
-	optional uint32 color = 2;
-}
-
 message CInputTouchFingerDownMsg {
 	optional uint32 input_mark = 1;
 	optional uint64 fingerid = 2;
@@ -543,6 +577,7 @@ message CInputTouchFingerUpMsg {
 	optional uint64 fingerid = 2;
 	optional float x_normalized = 3;
 	optional float y_normalized = 4;
+	optional bool canceled = 5;
 }
 
 message CInputMouseMotionMsg {
@@ -612,6 +647,7 @@ message CSetFlashStateMsg {
 message CShowCursorMsg {
 	optional float x_normalized = 1;
 	optional float y_normalized = 2;
+	optional bool locked = 3;
 }
 
 message CHideCursorMsg {
@@ -657,12 +693,6 @@ message CEnableHighResCaptureMsg {
 }
 
 message CDisableHighResCaptureMsg {
-}
-
-message CEnableNeptuneDataMsg {
-}
-
-message CDisableNeptuneDataMsg {
 }
 
 message CPauseControllerInputMsg {
@@ -859,6 +889,19 @@ message CVRConnectionReady {
 	optional string connect_params = 1;
 }
 
+message CCaptureFailedMsg {
+	optional .ECaptureFailedReason reason = 1 [default = k_ECaptureFailedReasonNone];
+}
+
+message CStreamVideoOverflowMsg {
+	optional uint32 first_frame_id = 1;
+	optional uint32 last_frame_id = 2;
+}
+
+message CSetSupportedColorspacesMsg {
+	repeated .EStreamColorspace supported_colorspaces = 1;
+}
+
 message CStreamDataLostMsg {
 	repeated uint32 packets = 1;
 }
@@ -869,10 +912,20 @@ message CAudioFormat {
 	optional uint32 channels = 3;
 }
 
-message CVideoFormat {
-	required .EVideoFormat format = 1 [default = k_EVideoFormatNone];
-	optional uint32 width = 2;
-	optional uint32 height = 3;
+message CVideoFrameHeader {
+	optional uint32 frame_id = 1;
+	optional uint32 timestamp = 2;
+	optional .EStreamVideoCodec codec = 3 [default = k_EStreamVideoCodecNone];
+	optional uint32 pixel_bits = 4;
+	optional bool yuv420 = 5;
+	optional bool yuv444 = 6;
+	optional .EStreamColorspace colorspace = 7 [default = k_EStreamColorspace_Unknown];
+	optional uint32 min_luminance = 8;
+	optional uint32 max_luminance = 9;
+	optional uint32 sdr_luminance = 10;
+	optional uint32 width = 11;
+	optional uint32 height = 12;
+	optional bool cursor_captured = 13;
 }
 
 message CFrameEvent {

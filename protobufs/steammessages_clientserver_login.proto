@@ -75,7 +75,6 @@ message CMsgClientLogon {
 	optional string machine_name = 96;
 	optional string machine_name_userchosen = 97;
 	optional string country_override = 98;
-	optional bool is_steam_box = 99;
 	optional uint64 client_instance_id = 100;
 	optional string two_factor_code = 101;
 	optional bool supports_rate_limit_response = 102;
@@ -83,10 +82,9 @@ message CMsgClientLogon {
 	optional int32 priority_reason = 104;
 	optional .CMsgClientSecret embedded_client_secret = 105;
 	optional bool disable_partner_autogrants = 106;
-	optional bool is_steam_deck = 107;
 	optional string access_token = 108;
 	optional bool is_chrome_os = 109;
-	optional bool is_tesla = 110;
+	optional uint32 gaming_device_type = 111;
 }
 
 message CMsgClientLogonResponse {
@@ -117,6 +115,7 @@ message CMsgClientLogonResponse {
 	optional string agreement_session_url = 29;
 	optional uint64 token_id = 30;
 	optional uint64 family_group_id = 31;
+	optional int32 login_credential_type = 32;
 }
 
 message CMsgClientRequestWebAPIAuthenticateUserNonce {
@@ -150,8 +149,6 @@ message CMsgClientAccountInfo {
 	optional string ip_country = 2;
 	optional int32 count_authed_computers = 5;
 	optional uint32 account_flags = 7;
-	optional uint64 facebook_id = 8;
-	optional string facebook_name = 9;
 	optional string steamguard_machine_name_user_chosen = 15;
 	optional bool is_phone_verified = 16;
 	optional uint32 two_factor_state = 17;

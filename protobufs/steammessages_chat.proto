@@ -2,6 +2,7 @@ syntax = "proto2";
 import "steammessages_base.proto";
 import "steammessages_unified_base.proto";
 import "steammessages_clientserver_friends.proto";
+import "enums.proto";
 
 option py_generic_services = true;
 
@@ -42,12 +43,20 @@ enum EChatRoomServerMessage {
 	k_EChatRoomServerMsg_ChatRoomTaglineChanged = 9;
 	k_EChatRoomServerMsg_ChatRoomAvatarChanged = 10;
 	k_EChatRoomServerMsg_AppCustom = 11;
+	k_EChatRoomServerMsg_JoinedMany = 12;
+	k_EChatRoomServerMsg_PartedMany = 13;
+	k_EChatRoomServerMsg_InvitedMany = 14;
 }
 
 enum EChatRoomMessageReactionType {
 	k_EChatRoomMessageReactionType_Invalid = 0;
 	k_EChatRoomMessageReactionType_Emoticon = 1;
 	k_EChatRoomMessageReactionType_Sticker = 2;
+}
+
+enum EChatRoomNotice {
+	k_EChatRoomNotice_Invalid = 0;
+	k_EChatRoomNotice_Suspicious = 1;
 }
 
 enum EChatRoomMemberStateChange {
@@ -171,6 +180,7 @@ message CUserChatRoomGroupState {
 	optional .EChatRoomNotificationLevel mobile_notification_level = 5 [default = k_EChatroomNotificationLevel_Invalid];
 	optional uint32 time_last_group_ack = 6;
 	optional bool unread_indicator_muted = 7 [default = false];
+	optional bool direct_messages_allowed = 8;
 }
 
 message CChatRoom_CreateChatRoomGroup_Response {
@@ -542,10 +552,6 @@ message CChatRoom_GetChatRoomGroupState_Response {
 	optional .CChatRoomGroupState state = 1;
 }
 
-message CChatRoom_GetChatRoomGroupSummary_Request {
-	optional uint64 chat_group_id = 1;
-}
-
 message CChatRoom_SetAppChatRoomGroupForceActive_Request {
 	optional uint64 chat_group_id = 1;
 	optional uint32 requesting_app_id = 2;
@@ -663,9 +669,20 @@ message CChatRoom_SetSessionActiveChatRoomGroups_Request {
 	optional int32 virtualize_members_threshold = 3;
 }
 
+message CChatRoomMemberNotice {
+	optional uint32 accountid = 1;
+	optional .EChatRoomNotice notice_type = 2 [default = k_EChatRoomNotice_Invalid];
+}
+
+message CChatRoomGroupMemberNotices {
+	optional uint64 chat_group_id = 1;
+	repeated .CChatRoomMemberNotice member_notices = 2;
+}
+
 message CChatRoom_SetSessionActiveChatRoomGroups_Response {
 	repeated .CChatRoomGroupState chat_states = 1;
 	repeated uint64 virtualize_members_chat_group_ids = 2;
+	repeated .CChatRoomGroupMemberNotices chat_group_notices = 3;
 }
 
 message CChatRoom_SetUserChatGroupPreferences_Request {
@@ -673,6 +690,7 @@ message CChatRoom_SetUserChatGroupPreferences_Request {
 		optional .EChatRoomNotificationLevel desktop_notification_level = 1 [default = k_EChatroomNotificationLevel_Invalid];
 		optional .EChatRoomNotificationLevel mobile_notification_level = 2 [default = k_EChatroomNotificationLevel_Invalid];
 		optional bool unread_indicator_muted = 3;
+		optional bool direct_messages_allowed = 4;
 	}
 
 	message ChatRoomPreferences {
@@ -702,6 +720,12 @@ message CChatRoom_DeleteChatMessages_Request {
 }
 
 message CChatRoom_DeleteChatMessages_Response {
+}
+
+message CChatRoom_DismissChatRoomNotice_Notification {
+	optional uint64 chat_group_id = 1;
+	optional fixed64 steamid_sender = 2;
+	optional .EChatRoomNotice notice_type = 3 [default = k_EChatRoomNotice_Invalid];
 }
 
 message CChatRoom_UpdateMemberListView_Notification {
@@ -758,6 +782,36 @@ message CChatRoom_GetMessageReactionReactors_Request {
 
 message CChatRoom_GetMessageReactionReactors_Response {
 	repeated uint32 reactors = 1;
+}
+
+message CChatRoom_ReportMessage_Request {
+	optional uint64 chat_group_id = 1;
+	optional uint64 chat_id = 2;
+	optional fixed64 steamid_from = 3;
+	optional uint32 timestamp = 4;
+	optional uint32 ordinal = 5;
+	optional .EContentReportReason report_reason = 6 [default = k_EContentReportReason_Invalid];
+	optional string report_text = 7;
+	optional string language = 8;
+	optional .EContentReportSubjectType subject_type = 9 [default = k_EContentReportSubjectType_Invalid];
+}
+
+message CChatRoom_ReportMessage_Response {
+}
+
+message CChatRoom_ResolveReport_Request {
+	optional uint64 subject_group_id = 1;
+	optional uint64 subject_id = 2;
+	optional .EContentReportResolution resolution = 3 [default = k_EContentReportResolution_Unresolved];
+	optional .EContentReportReason reason = 4 [default = k_EContentReportReason_Invalid];
+	optional .EContentReportSubjectType subject_type = 5 [default = k_EContentReportSubjectType_Invalid];
+	optional uint64 chat_group_id = 6;
+	optional uint32 kick_expiration_time = 7;
+	optional bool skip_lock = 8;
+	optional uint64 reported_content_id = 9;
+}
+
+message CChatRoom_ResolveReport_Response {
 }
 
 message CClanChatRooms_GetClanChatRoomInfo_Request {
@@ -881,6 +935,13 @@ message CChatRoom_MessageReaction_Notification {
 	optional .EChatRoomMessageReactionType reaction_type = 6 [default = k_EChatRoomMessageReactionType_Invalid];
 	optional string reaction = 7;
 	optional bool is_add = 8;
+}
+
+message CChatRoom_ChatRoomNotice_Notification {
+	optional uint64 chat_group_id = 1;
+	optional fixed64 steamid_sender = 2;
+	optional .EChatRoomNotice notice_type = 3 [default = k_EChatRoomNotice_Invalid];
+	optional bool active = 4;
 }
 
 message CChatUsability_ClientUsabilityMetrics_Notification {
@@ -1020,7 +1081,6 @@ service ChatRoom {
 	rpc GetMessageHistory (.CChatRoom_GetMessageHistory_Request) returns (.CChatRoom_GetMessageHistory_Response);
 	rpc GetMyChatRoomGroups (.CChatRoom_GetMyChatRoomGroups_Request) returns (.CChatRoom_GetMyChatRoomGroups_Response);
 	rpc GetChatRoomGroupState (.CChatRoom_GetChatRoomGroupState_Request) returns (.CChatRoom_GetChatRoomGroupState_Response);
-	rpc GetChatRoomGroupSummary (.CChatRoom_GetChatRoomGroupSummary_Request) returns (.CChatRoom_GetChatRoomGroupSummary_Response);
 	rpc SetAppChatRoomGroupForceActive (.CChatRoom_SetAppChatRoomGroupForceActive_Request) returns (.CChatRoom_SetAppChatRoomGroupForceActive_Response);
 	rpc SetAppChatRoomGroupStopForceActive (.CChatRoom_SetAppChatRoomGroupStopForceActive_Notification) returns (.NoResponse);
 	rpc AckChatMessage (.CChatRoom_AckChatMessage_Notification) returns (.NoResponse);
@@ -1034,10 +1094,13 @@ service ChatRoom {
 	rpc SetSessionActiveChatRoomGroups (.CChatRoom_SetSessionActiveChatRoomGroups_Request) returns (.CChatRoom_SetSessionActiveChatRoomGroups_Response);
 	rpc SetUserChatGroupPreferences (.CChatRoom_SetUserChatGroupPreferences_Request) returns (.CChatRoom_SetUserChatGroupPreferences_Response);
 	rpc DeleteChatMessages (.CChatRoom_DeleteChatMessages_Request) returns (.CChatRoom_DeleteChatMessages_Response);
+	rpc DismissChatRoomNotice (.CChatRoom_DismissChatRoomNotice_Notification) returns (.NoResponse);
 	rpc UpdateMemberListView (.CChatRoom_UpdateMemberListView_Notification) returns (.NoResponse);
 	rpc SearchMembers (.CChatRoom_SearchMembers_Request) returns (.CChatRoom_SearchMembers_Response);
 	rpc UpdateMessageReaction (.CChatRoom_UpdateMessageReaction_Request) returns (.CChatRoom_UpdateMessageReaction_Response);
 	rpc GetMessageReactionReactors (.CChatRoom_GetMessageReactionReactors_Request) returns (.CChatRoom_GetMessageReactionReactors_Response);
+	rpc ReportMessage (.CChatRoom_ReportMessage_Request) returns (.CChatRoom_ReportMessage_Response);
+	rpc ResolveReport (.CChatRoom_ResolveReport_Request) returns (.CChatRoom_ResolveReport_Response);
 }
 
 service ClanChatRooms {
@@ -1059,6 +1122,7 @@ service ChatRoomClient {
 	rpc NotifyChatRoomDisconnect (.ChatRoomClient_NotifyChatRoomDisconnect_Notification) returns (.NoResponse);
 	rpc NotifyMemberListViewUpdated (.CChatRoomClient_MemberListViewUpdated_Notification) returns (.NoResponse);
 	rpc NotifyMessageReaction (.CChatRoom_MessageReaction_Notification) returns (.NoResponse);
+	rpc NotifyChatRoomNotice (.CChatRoom_ChatRoomNotice_Notification) returns (.NoResponse);
 }
 
 service ChatUsability {

@@ -2,6 +2,7 @@ syntax = "proto2";
 import "steammessages_base.proto";
 import "steammessages_unified_base.proto";
 import "contenthubs.proto";
+import "steammessages_storebrowse.proto";
 import "enums.proto";
 
 option py_generic_services = true;
@@ -21,7 +22,8 @@ enum EStoreDiscoveryQueueType {
 	k_EStoreDiscoveryQueueTypeRecommendedDemos = 12;
 	k_EStoreDiscoveryQueueTypeDLCNewReleases = 13;
 	k_EStoreDiscoveryQueueTypeDLCTopSellers = 14;
-	k_EStoreDiscoveryQueueTypeMAX = 15;
+	k_EStoreDiscoveryQueueTypeDLCUpcoming = 15;
+	k_EStoreDiscoveryQueueTypeMAX = 16;
 }
 
 enum EPlaytestStatus {
@@ -29,6 +31,7 @@ enum EPlaytestStatus {
 	k_ETesterStatusPending = 1;
 	k_ETesterStatusInvited = 2;
 	k_ETesterStatusGranted = 3;
+	k_ETesterStatusExpired = 4;
 }
 
 enum EAppReportType {
@@ -98,6 +101,22 @@ message CStore_PurchaseReceiptInfo {
 message CStore_RegisterCDKey_Response {
 	optional int32 purchase_result_details = 1;
 	optional .CStore_PurchaseReceiptInfo purchase_receipt_info = 2;
+}
+
+message CStore_GetRecommendedTagsForUser_Request {
+	optional string language = 2;
+	optional string country_code = 3;
+	optional bool favor_rarer_tags = 4;
+}
+
+message CStore_GetRecommendedTagsForUser_Response {
+	message Tag {
+		optional uint32 tagid = 1;
+		optional string name = 2;
+		optional float weight = 3;
+	}
+
+	repeated .CStore_GetRecommendedTagsForUser_Response.Tag tags = 1;
 }
 
 message CStore_GetMostPopularTags_Request {
@@ -172,6 +191,8 @@ message CStore_GetDiscoveryQueue_Request {
 	optional uint32 experimental_cohort = 10;
 	optional bool debug_get_solr_query = 11;
 	optional .CStorePageFilter store_page_filter = 12;
+	optional .StoreBrowseContext context = 13;
+	optional .StoreBrowseItemDataRequest data_request = 14;
 }
 
 message CStore_GetDiscoveryQueue_Response {
@@ -182,6 +203,7 @@ message CStore_GetDiscoveryQueue_Response {
 	optional bool exhausted = 5;
 	optional uint32 experimental_cohort = 6;
 	optional string debug_solr_query = 7;
+	repeated .StoreItem store_items = 8;
 }
 
 message CStore_GetDiscoveryQueueSettings_Request {
@@ -232,6 +254,22 @@ message CStore_GetUserGameInterestState_Response {
 	optional .EPlaytestStatus beta_status = 12 [default = k_ETesterStatusNone];
 }
 
+message CStore_GetGamesFollowed_Request {
+	optional fixed64 steamid = 1;
+}
+
+message CStore_GetGamesFollowed_Response {
+	repeated uint32 appids = 1;
+}
+
+message CStore_GetGamesFollowedCount_Request {
+	optional fixed64 steamid = 1;
+}
+
+message CStore_GetGamesFollowedCount_Response {
+	optional uint32 followed_game_count = 1;
+}
+
 message CStore_GetDiscoveryQueueSkippedApps_Request {
 	optional fixed64 steamid = 1;
 	optional .EStoreDiscoveryQueueType queue_type = 2 [default = k_EStoreDiscoveryQueueTypeNew];
@@ -252,11 +290,12 @@ message CStore_ReportApp_Response {
 }
 
 message CStore_GetStorePreferences_Request {
+	optional string country_code = 1;
 }
 
 message CStore_UserPreferences {
 	optional int32 primary_language = 1;
-	optional uint32 secondary_languages = 2;
+	optional uint64 secondary_languages = 2;
 	optional bool platform_windows = 3;
 	optional bool platform_mac = 4;
 	optional bool platform_linux = 5;
@@ -266,6 +305,9 @@ message CStore_UserPreferences {
 	optional int32 timestamp_content_descriptor_preferences_updated = 11;
 	optional .EProvideDeckFeedbackPreference provide_deck_feedback = 12 [default = k_EProvideDeckFeedbackPreference_Unset];
 	optional string additional_languages = 13;
+	optional .EGameFrameRateReportingPreference game_frame_rate_reporting = 14 [default = k_EGameFrameRateReportingPreference_Unset];
+	optional bool disable_microtrailers = 15;
+	optional bool disable_animated_marketing = 16;
 }
 
 message CStore_UserTagPreferences {
@@ -375,6 +417,7 @@ message CStore_ReloadAllReservationPositionMessages_Notification {
 message CSteamDeckCompatibility_SetFeedback_Request {
 	optional uint32 appid = 1;
 	optional .ESteamDeckCompatibilityFeedback feedback = 2 [default = k_ESteamDeckCompatibilityFeedback_Unset];
+	optional uint32 feedback_details = 3;
 }
 
 message CSteamDeckCompatibility_SetFeedback_Response {
@@ -398,6 +441,7 @@ message CStore_StorePreferencesChanged_Notification {
 
 service Store {
 	rpc RegisterCDKey (.CStore_RegisterCDKey_Request) returns (.CStore_RegisterCDKey_Response);
+	rpc GetRecommendedTagsForUser (.CStore_GetRecommendedTagsForUser_Request) returns (.CStore_GetRecommendedTagsForUser_Response);
 	rpc GetMostPopularTags (.CStore_GetMostPopularTags_Request) returns (.CStore_GetMostPopularTags_Response);
 	rpc GetLocalizedNameForTags (.CStore_GetLocalizedNameForTags_Request) returns (.CStore_GetLocalizedNameForTags_Response);
 	rpc GetTagList (.CStore_GetTagList_Request) returns (.CStore_GetTagList_Response);
@@ -405,6 +449,8 @@ service Store {
 	rpc GetDiscoveryQueueSettings (.CStore_GetDiscoveryQueueSettings_Request) returns (.CStore_GetDiscoveryQueueSettings_Response);
 	rpc SkipDiscoveryQueueItem (.CStore_SkipDiscoveryQueueItem_Request) returns (.CStore_SkipDiscoveryQueueItem_Response);
 	rpc GetUserGameInterestState (.CStore_GetUserGameInterestState_Request) returns (.CStore_GetUserGameInterestState_Response);
+	rpc GetGamesFollowed (.CStore_GetGamesFollowed_Request) returns (.CStore_GetGamesFollowed_Response);
+	rpc GetGamesFollowedCount (.CStore_GetGamesFollowedCount_Request) returns (.CStore_GetGamesFollowedCount_Response);
 	rpc GetDiscoveryQueueSkippedApps (.CStore_GetDiscoveryQueueSkippedApps_Request) returns (.CStore_GetDiscoveryQueueSkippedApps_Response);
 	rpc ReportApp (.CStore_ReportApp_Request) returns (.CStore_ReportApp_Response);
 	rpc GetStorePreferences (.CStore_GetStorePreferences_Request) returns (.CStore_GetStorePreferences_Response);

@@ -46,6 +46,7 @@ class EMsg(SteamIntEnum):
     TimestampResponse = 150
     ServiceMethodCallFromClient = 151
     ServiceMethodSendToClient = 152
+    ShellStatsToAggregator = 153
 
     AssignSysID = 200
     BaseShell = 200
@@ -76,6 +77,11 @@ class EMsg(SteamIntEnum):
     UpdateScheduledTaskEnableState_TEST = 244
     UpdateScheduledTaskEnableStateResponse_TEST = 245
     ContentDescriptionDeltaUpdate = 246
+    GMShellAndServerAddressUpdates = 247
+    GMDynamicRoutingUpdate = 248
+    EnsureBillingConfigReload_TEST = 249
+    EnsureBillingConfigReloadResponse_TEST = 250
+    HubShellHubSet = 251
 
     Heartbeat = 300
     BaseGM = 300
@@ -106,6 +112,13 @@ class EMsg(SteamIntEnum):
     GMTestNextBuildSchemaConversionResponse = 335
     ExpectShellRestart = 336
     HotFixProgress = 337
+    GMStatsForwardToAdminConnections = 338
+    GMGetModifiedConVars = 339
+    GMGetModifiedConVarsResponse = 340
+    GMNeedShellAndServerAddresses = 341
+    GMAdminStatsSubscribe = 342
+    GMAdminStatsTablesWanted = 343
+    GMHotfixDeployedToShells = 344
 
     BaseAIS = 400
     AISRefreshContentDescription = 401 #: removed
@@ -140,6 +153,9 @@ class EMsg(SteamIntEnum):
     AISUpdateSlaveContentDescription = 431
     AISUpdateSlaveContentDescriptionResponse = 432
     AISTestEnableGC = 433
+    AISBroadcastSubordinateContentDescription = 434
+    ProductInfoChangedNotification = 435
+    ProductInfoCacheStatus = 436
 
     BaseAM = 500
     AMUpdateUserBanRequest = 504
@@ -443,6 +459,7 @@ class EMsg(SteamIntEnum):
     AdminGCGetCommandListResponse = 1026
     FBSConnectionData = 1027
     AdminMsgSpew = 1028
+    AdminClientInfo = 1029
 
     FBSReqVersion = 1100
     BaseFBS = 1100
@@ -480,6 +497,9 @@ class EMsg(SteamIntEnum):
     FBSBootstrapperPackageTransferProgress = 1132
     FBSRestartBootstrapper = 1133
     FBSPauseFrozenDumps = 1134
+    FBSDeployStoredHotFix = 1135
+    FBSQueryHotfixPackages = 1136
+    FBSQueryHotfixPackagesResponse = 1137
 
     FileXferRequest = 1200
     BaseFileXfer = 1200
@@ -649,6 +669,8 @@ class EMsg(SteamIntEnum):
     CMSessionRejected = 1703
     CMSetSecrets = 1704
     CMGetSecrets = 1705
+    CMRemotePlayReplyPacket = 1706
+    CMRemotePlayOffline = 1707
 
     BaseDSS = 1800 #: removed
     DSSNewFile = 1801 #: removed
@@ -703,6 +725,15 @@ class EMsg(SteamIntEnum):
     GCHAccountPhoneNumberChange = 2236
     GCHAccountTwoFactorChange = 2237
     GCHInviteUserToLobby = 2238
+    GCHUpdateMultipleSessions = 2239
+    GCHMarkAppSessionsAuthoritative = 2240
+    GCHRecurringSubscriptionStatusChange = 2241
+    GCHAppCheersReceived = 2242
+    GCHAppCheersGetAllowedTypes = 2243
+    GCHAppCheersGetAllowedTypesResponse = 2244
+    GCHRoutingRulesFromGCHtoGM = 2245
+    GCHRoutingRulesToGCHfromGM = 2246
+    UpdateCMMessageRateRules = 2247
 
     BaseP2P = 2500
     P2PIntroducerMessage = 2502
@@ -1207,6 +1238,11 @@ class EMsg(SteamIntEnum):
     AMRequestPersonaUpdateForChatServer = 4420
     AMPerfectWorldPayment = 4421
     AMPerfectWorldPaymentResponse = 4422
+    AMECommPayPayment = 4423
+    AMECommPayPaymentResponse = 4424
+    AMSetRemoteClientID = 4425
+    AMNuveiPayment = 4426
+    AMNuveiPaymentResponse = 4427
 
     BasePSRange = 5000
     PSCreateShoppingCart = 5001
@@ -1221,6 +1257,8 @@ class EMsg(SteamIntEnum):
     PSGetShoppingCartContentsResponse = 5010
     PSAddWalletCreditToShoppingCart = 5011
     PSAddWalletCreditToShoppingCartResponse = 5012
+    PSGetAccountCartContents = 5013
+    PSGetAccountCartContentsResponse = 5014
 
     BaseUFSRange = 5200
     ClientUFSUploadFileRequest = 5202
@@ -1355,6 +1393,8 @@ class EMsg(SteamIntEnum):
     ClientOGSWriteRow = 5494
     ClientDRMTest = 5495
     ClientDRMTestResult = 5496
+    ClientStartPeerContentServer = 5497
+    ClientStartPeerContentServerResponse = 5498
     ClientServerUnavailable = 5500
     ClientServersAvailable = 5501
     ClientRegisterAuthTicketWithCM = 5502
@@ -1589,6 +1629,8 @@ class EMsg(SteamIntEnum):
     ClientMMSGetLobbyStatusResponse = 6627
     MMSGetLobbyList = 6628
     MMSGetLobbyListResponse = 6629
+    MMSRoutingOverride = 6630
+    GameServerPolicyUpdate = 6631
     NonStdMsgBase = 6800
     NonStdMsgMemcached = 6801
     NonStdMsgHTTPServer = 6802
@@ -1860,6 +1902,8 @@ class EMsg(SteamIntEnum):
     ClientPICSProductInfoResponse = 8904
     ClientPICSAccessTokenRequest = 8905
     ClientPICSAccessTokenResponse = 8906
+    ClientPICSPrivateBetaRequest = 8907
+    ClientPICSPrivateBetaResponse = 8908
 
     WorkerProcess = 9000
     WorkerProcessPingRequest = 9000
@@ -1901,6 +1945,8 @@ class EMsg(SteamIntEnum):
     DRMWorkerProcessUnpackBlobResponse = 9131
     DRMWorkerProcessInstallAllRequest = 9132
     DRMWorkerProcessInstallAllResponse = 9133
+    DRMWorkerProcessSignFile = 9134
+    DRMWorkerProcessSignFileResponse = 9135
 
     TestWorkerProcess = 9200
     TestWorkerProcessLoadUnloadModuleRequest = 9200
@@ -1943,6 +1989,24 @@ class EMsg(SteamIntEnum):
     ClientUnlockHEVCResponse = 9514
     RemoteClientStatusRequest = 9515
     RemoteClientStatusResponse = 9516
+    RemoteClientAuthorizationRequest = 9517
+    RemoteClientAuthorizationResponse = 9518
+    RemoteClientAuthorizationCancelRequest = 9519
+    RemoteClientAuthorizationConfirmed = 9520
+    RemoteClientProofRequest = 9521
+    RemoteClientProofResponse = 9522
+    RemoteClientWifiAPStatus = 9523
+    RemoteClientPairWifiAP = 9524
+    RemoteClientPairWifiAPResponse = 9525
+    RemoteClientDownloadScheduleChanged = 9526
+    RemoteClientDownloadItemScheduleChanged = 9527
+    RemoteClientAppUpdateStopped = 9528
+    RemoteClientAppDownloadStats = 9529
+    RemoteClientAppUploadStats = 9530
+    RemoteClientAppInfoUpdateComplete = 9531
+    RemoteClientAcceptAllEULAs = 9538
+    RemoteClientInstallApp = 9539
+    RemoteClientInstallAppResponse = 9540
 
     ClientPlayingSessionState = 9600
     ClientConcurrentSessionsBase = 9600
@@ -1960,10 +2024,17 @@ class EMsg(SteamIntEnum):
     ClientVoiceCallPreAuthorizeResponse = 9801
     ClientServerTimestampRequest = 9802
     ClientServerTimestampResponse = 9803
+    ServiceMethodCallFromClientNonAuthed = 9804
+    ClientHello = 9805
+    ClientEnableOrDisableDownloads = 9806
+    ClientEnableOrDisableDownloadsResponse = 9807
+    ClientFeatureGroupInfo = 9808
 
     ClientLANP2PRequestChunk = 9900
     ClientLANP2PBase = 9900
     ClientLANP2PRequestChunkResponse = 9901
+    ClientPeerChunkRequest = 9902
+    ClientPeerChunkResponse = 9903
     ClientLANP2PMax = 9999
 
 #   BaseWatchdogServer = 10000
@@ -1984,3 +2055,10 @@ class EMsg(SteamIntEnum):
 
     ServerSecretChanged = 12100
     BaseSecretServer = 12100
+    WGConnectionProtocolError = 12200
+    WGConnectionValidateUserToken = 12201
+    WGConnectionValidateUserTokenResponse = 12202
+    WGConnectionLegacyWGRequest = 12203
+    WGConnectionLegacyWGResponse = 12204
+    ClientPendingGameLaunch = 12300
+    ClientPendingGameLaunchResponse = 12301

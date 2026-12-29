@@ -287,6 +287,7 @@ message CGameRecording_ExportClip_Request {
 }
 
 message CGameRecording_ExportClip_Response {
+	optional int32 result = 1;
 }
 
 message CGameRecording_ExportClipPreview_Request {
@@ -298,12 +299,14 @@ message CGameRecording_ExportClipPreview_Request {
 message CGameRecording_ExportClipPreview_Response {
 	optional uint64 estimated_size = 1;
 	optional .CGameRecording_ExportClip_Settings settings = 2;
+	optional int32 result = 3;
 }
 
 message CGameRecording_TakeScreenshot_Request {
 	optional fixed64 game_id = 1;
 	optional string timeline_id = 2;
 	optional uint64 timeline_offset_ms = 3;
+	optional string source_clip_id = 4;
 }
 
 message CGameRecording_TakeScreenshot_Response {
@@ -461,7 +464,6 @@ message CGameRecording_ClipDeleted_Notification {
 message CGameRecording_ExportProgress_Notification {
 	optional float progress = 1;
 	optional string clip_id = 2;
-	optional int32 eresult = 3;
 }
 
 message CGameRecording_PerGameSettings {
@@ -504,6 +506,16 @@ message CGameRecording_SwitchBackgroundRecordingGame_Request {
 }
 
 message CGameRecording_SwitchBackgroundRecordingGame_Response {
+}
+
+message CGameRecording_GetState_Request {
+}
+
+message CGameRecording_GetState_Response {
+	optional bool is_h265_enabled = 1;
+}
+
+message CGameRecording_StateChanged_Notification {
 }
 
 service GameRecording {
@@ -553,4 +565,6 @@ service GameRecording {
 	rpc ManuallyDeleteRecordingsForApps (.CGameRecording_ManuallyDeleteRecordingsForApps_Request) returns (.CGameRecording_ManuallyDeleteRecordingsForApps_Response);
 	rpc GetTotalDiskSpaceUsage (.CGameRecording_GetTotalDiskSpaceUsage_Request) returns (.CGameRecording_GetTotalDiskSpaceUsage_Response);
 	rpc SwitchBackgroundRecordingGame (.CGameRecording_SwitchBackgroundRecordingGame_Request) returns (.CGameRecording_SwitchBackgroundRecordingGame_Response);
+	rpc GetState (.CGameRecording_GetState_Request) returns (.CGameRecording_GetState_Response);
+	rpc NotifyStateChanged (.CGameRecording_StateChanged_Notification) returns (.WebUINoResponse);
 }

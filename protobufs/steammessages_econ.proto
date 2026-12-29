@@ -4,6 +4,14 @@ import "steammessages_unified_base.proto";
 
 option py_generic_services = true;
 
+enum EAssetPropertyType {
+	k_EAssetPropertyType_Unknown = 0;
+	k_EAssetPropertyType_Float = 1;
+	k_EAssetPropertyType_Int = 2;
+	k_EAssetPropertyType_String = 3;
+	k_EAssetPropertyType_MAX = 4;
+}
+
 message CEcon_GetInventoryItemsWithDescriptions_Request {
 	message FilterOptions {
 		repeated uint64 assetids = 1;
@@ -16,6 +24,7 @@ message CEcon_GetInventoryItemsWithDescriptions_Request {
 	optional uint32 appid = 2;
 	optional uint64 contextid = 3;
 	optional bool get_descriptions = 4;
+	optional bool get_asset_properties = 11;
 	optional bool for_trade_offer_verification = 10;
 	optional string language = 5;
 	optional .CEcon_GetInventoryItemsWithDescriptions_Request.FilterOptions filters = 6;
@@ -80,6 +89,12 @@ message CEconItem_Description {
 	optional string market_buy_country_restriction = 30;
 	optional string market_sell_country_restriction = 31;
 	optional bool sealed = 32;
+	optional .CEconItem_ContainerProperties container_properties = 33;
+	optional string market_bucket_group_name = 34;
+	optional string market_bucket_group_id = 35;
+	optional uint32 sealed_type = 37;
+	optional string market_name_inside_group = 38;
+	optional string market_bucket_id = 39;
 }
 
 message CEconItem_Tag {
@@ -91,10 +106,44 @@ message CEconItem_Tag {
 	optional string color = 6;
 }
 
+message CEconItem_ClassIdentifiers {
+	optional uint64 classid = 1;
+	optional uint64 instanceid = 2;
+}
+
+message CEconItem_ContainerProperties {
+	repeated .CEconItem_ClassIdentifiers contained_items = 1;
+	repeated .CEconItem_Tag search_tags = 2;
+}
+
+message CEconItem_AssetProperty {
+	optional uint32 propertyid = 1;
+	optional int64 int_value = 2;
+	optional float float_value = 3;
+	optional string string_value = 4;
+}
+
+message CEconItem_AssetAccessory {
+	optional uint64 classid = 1;
+	optional uint64 instanceid = 2;
+	repeated .CEconItem_AssetProperty standalone_properties = 3;
+	repeated .CEconItem_AssetProperty parent_relationship_properties = 4;
+	repeated .CEconItem_AssetAccessory nested_accessories = 5;
+}
+
+message CEconItem_AssetProperties {
+	optional uint32 appid = 1;
+	optional uint64 contextid = 2;
+	optional uint64 assetid = 3;
+	repeated .CEconItem_AssetProperty asset_properties = 4;
+	repeated .CEconItem_AssetAccessory asset_accessories = 5;
+}
+
 message CEcon_GetInventoryItemsWithDescriptions_Response {
 	repeated .CEcon_Asset assets = 1;
 	repeated .CEconItem_Description descriptions = 2;
 	repeated .CEcon_Asset missing_assets = 3;
+	repeated .CEconItem_AssetProperties asset_properties = 7;
 	optional bool more_items = 4;
 	optional uint64 last_assetid = 5;
 	optional uint32 total_inventory_count = 6;
@@ -117,14 +166,9 @@ message CEcon_ClientGetItemShopOverlayAuthURL_Response {
 }
 
 message CEcon_GetAssetClassInfo_Request {
-	message Class {
-		optional uint64 classid = 1;
-		optional uint64 instanceid = 2;
-	}
-
 	optional string language = 1;
 	optional uint32 appid = 2;
-	repeated .CEcon_GetAssetClassInfo_Request.Class classes = 3;
+	repeated .CEconItem_ClassIdentifiers classes = 3;
 	optional bool high_pri = 4;
 }
 
@@ -132,9 +176,31 @@ message CEcon_GetAssetClassInfo_Response {
 	repeated .CEconItem_Description descriptions = 1;
 }
 
+message CEcon_GetAssetPropertySchema_Request {
+	optional uint32 appid = 1;
+	optional string language = 2;
+}
+
+message CEconItem_AssetPropertySchema {
+	optional uint32 id = 1;
+	optional string name = 2;
+	optional .EAssetPropertyType type = 3 [default = k_EAssetPropertyType_Unknown];
+	optional float float_min = 4;
+	optional float float_max = 5;
+	optional int64 int_min = 6;
+	optional int64 int_max = 7;
+	optional string localized_label = 8;
+	optional bool hide_from_description = 9;
+}
+
+message CEcon_GetAssetPropertySchema_Response {
+	repeated .CEconItem_AssetPropertySchema property_schemas = 1;
+}
+
 service Econ {
 	rpc GetInventoryItemsWithDescriptions (.CEcon_GetInventoryItemsWithDescriptions_Request) returns (.CEcon_GetInventoryItemsWithDescriptions_Response);
 	rpc GetTradeOfferAccessToken (.CEcon_GetTradeOfferAccessToken_Request) returns (.CEcon_GetTradeOfferAccessToken_Response);
 	rpc ClientGetItemShopOverlayAuthURL (.CEcon_ClientGetItemShopOverlayAuthURL_Request) returns (.CEcon_ClientGetItemShopOverlayAuthURL_Response);
 	rpc GetAssetClassInfo (.CEcon_GetAssetClassInfo_Request) returns (.CEcon_GetAssetClassInfo_Response);
+	rpc GetAssetPropertySchema (.CEcon_GetAssetPropertySchema_Request) returns (.CEcon_GetAssetPropertySchema_Response);
 }

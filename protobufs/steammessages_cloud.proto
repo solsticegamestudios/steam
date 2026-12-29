@@ -15,14 +15,6 @@ message CCloud_ClientLogUploadComplete_Notification {
 	optional uint64 request_id = 2;
 }
 
-message CCloud_GetUploadServerInfo_Request {
-	optional uint32 appid = 1;
-}
-
-message CCloud_GetUploadServerInfo_Response {
-	optional string server_url = 1;
-}
-
 message CCloud_BeginHTTPUpload_Request {
 	optional uint32 appid = 1;
 	optional uint32 file_size = 2;
@@ -66,6 +58,8 @@ message CCloud_BeginUGCUpload_Request {
 	optional string filename = 3;
 	optional string file_sha = 4;
 	optional string content_type = 5;
+	optional bool is_public = 6;
+	optional uint64 timestamp = 7;
 }
 
 message CCloud_BeginUGCUpload_Response {
@@ -109,10 +103,35 @@ message CCloud_UserFile {
 	optional uint32 flags = 8;
 	repeated string platforms_to_sync = 9;
 	optional string file_sha = 10;
+	optional uint32 compressed_file_size = 11;
 }
 
 message CCloud_GetFileDetails_Response {
 	optional .CCloud_UserFile details = 1;
+	optional string rangecheck_host = 2;
+}
+
+message CCloud_GetSingleFileInfo_Request {
+	optional uint32 app_id = 1;
+	optional string file_name = 2;
+}
+
+message CCloud_GetSingleFileInfo_Response {
+	optional uint32 app_id = 2;
+	optional string file_name = 3;
+	optional bytes sha_file = 4;
+	optional uint64 time_stamp = 5;
+	optional uint32 raw_file_size = 6;
+	optional bool is_explicit_delete = 7;
+}
+
+message CCloud_ShareFile_Request {
+	optional uint32 app_id = 1;
+	optional string file_name = 2;
+}
+
+message CCloud_ShareFile_Response {
+	optional fixed64 hcontent = 1 [default = 18446744073709551615];
 }
 
 message CCloud_EnumerateUserFiles_Request {
@@ -291,19 +310,6 @@ message CCloud_ClientConflictResolution_Notification {
 	optional bool chose_local_files = 2;
 }
 
-message CCloud_EnumerateUserApps_Request {
-}
-
-message CCloud_EnumerateUserApps_Response {
-	message Apps {
-		optional uint32 appid = 1;
-		optional int32 totalcount = 2;
-		optional int64 totalsize = 3;
-	}
-
-	repeated .CCloud_EnumerateUserApps_Response.Apps apps = 1;
-}
-
 message CCloud_GetAppFileChangelist_Request {
 	optional uint32 appid = 1;
 	optional uint64 synced_change_number = 2;
@@ -318,6 +324,7 @@ message CCloud_AppFileInfo {
 	optional uint32 platforms_to_sync = 6;
 	optional uint32 path_prefix_index = 7;
 	optional uint32 machine_name_index = 8;
+	optional bool reupload_requested = 9;
 }
 
 message CCloud_GetAppFileChangelist_Response {
@@ -390,12 +397,13 @@ message CCloud_ClientLogUploadRequest_Notification {
 service Cloud {
 	rpc ClientLogUploadCheck (.CCloud_ClientLogUploadCheck_Notification) returns (.NoResponse);
 	rpc ClientLogUploadComplete (.CCloud_ClientLogUploadComplete_Notification) returns (.NoResponse);
-	rpc GetUploadServerInfo (.CCloud_GetUploadServerInfo_Request) returns (.CCloud_GetUploadServerInfo_Response);
 	rpc BeginHTTPUpload (.CCloud_BeginHTTPUpload_Request) returns (.CCloud_BeginHTTPUpload_Response);
 	rpc CommitHTTPUpload (.CCloud_CommitHTTPUpload_Request) returns (.CCloud_CommitHTTPUpload_Response);
 	rpc BeginUGCUpload (.CCloud_BeginUGCUpload_Request) returns (.CCloud_BeginUGCUpload_Response);
 	rpc CommitUGCUpload (.CCloud_CommitUGCUpload_Request) returns (.CCloud_CommitUGCUpload_Response);
 	rpc GetFileDetails (.CCloud_GetFileDetails_Request) returns (.CCloud_GetFileDetails_Response);
+	rpc GetSingleFileInfo (.CCloud_GetSingleFileInfo_Request) returns (.CCloud_GetSingleFileInfo_Response);
+	rpc ShareFile (.CCloud_ShareFile_Request) returns (.CCloud_ShareFile_Response);
 	rpc EnumerateUserFiles (.CCloud_EnumerateUserFiles_Request) returns (.CCloud_EnumerateUserFiles_Response);
 	rpc Delete (.CCloud_Delete_Request) returns (.CCloud_Delete_Response);
 	rpc GetClientEncryptionKey (.CCloud_GetClientEncryptionKey_Request) returns (.CCloud_GetClientEncryptionKey_Response);
@@ -409,7 +417,6 @@ service Cloud {
 	rpc ClientFileDownload (.CCloud_ClientFileDownload_Request) returns (.CCloud_ClientFileDownload_Response);
 	rpc ClientDeleteFile (.CCloud_ClientDeleteFile_Request) returns (.CCloud_ClientDeleteFile_Response);
 	rpc ClientConflictResolution (.CCloud_ClientConflictResolution_Notification) returns (.NoResponse);
-	rpc EnumerateUserApps (.CCloud_EnumerateUserApps_Request) returns (.CCloud_EnumerateUserApps_Response);
 	rpc GetAppFileChangelist (.CCloud_GetAppFileChangelist_Request) returns (.CCloud_GetAppFileChangelist_Response);
 	rpc SuspendAppSession (.CCloud_AppSessionSuspend_Request) returns (.CCloud_AppSessionSuspend_Response);
 	rpc ResumeAppSession (.CCloud_AppSessionResume_Request) returns (.CCloud_AppSessionResume_Response);

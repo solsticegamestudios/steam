@@ -10,6 +10,7 @@ enum EAuthTokenPlatformType {
 	k_EAuthTokenPlatformType_SteamClient = 1;
 	k_EAuthTokenPlatformType_WebBrowser = 2;
 	k_EAuthTokenPlatformType_MobileApp = 3;
+	k_EAuthTokenPlatformType_PAT = 4;
 }
 
 enum EAuthTokenAppType {
@@ -48,17 +49,6 @@ enum EAuthenticationType {
 	k_EAuthenticationType_GuestAccount = 4;
 }
 
-enum EAuthTokenRevokeAction {
-	k_EAuthTokenRevokeLogout = 0;
-	k_EAuthTokenRevokePermanent = 1;
-	k_EAuthTokenRevokeReplaced = 2;
-	k_EAuthTokenRevokeSupport = 3;
-	k_EAuthTokenRevokeConsume = 4;
-	k_EAuthTokenRevokeNonRememberedLogout = 5;
-	k_EAuthTokenRevokeNonRememberedPermanent = 6;
-	k_EAuthTokenRevokeAutomatic = 7;
-}
-
 enum EAuthTokenState {
 	k_EAuthTokenState_Invalid = 0;
 	k_EAuthTokenState_New = 1;
@@ -68,6 +58,17 @@ enum EAuthTokenState {
 	k_EAuthTokenState_LoggedOut = 5;
 	k_EAuthTokenState_Consumed = 6;
 	k_EAuthTokenState_Revoked = 99;
+}
+
+enum EAuthTokenRevokeAction {
+	k_EAuthTokenRevokeLogout = 0;
+	k_EAuthTokenRevokePermanent = 1;
+	k_EAuthTokenRevokeReplaced = 2;
+	k_EAuthTokenRevokeSupport = 3;
+	k_EAuthTokenRevokeConsume = 4;
+	k_EAuthTokenRevokeNonRememberedLogout = 5;
+	k_EAuthTokenRevokeNonRememberedPermanent = 6;
+	k_EAuthTokenRevokeAutomatic = 7;
 }
 
 message CAuthentication_GetPasswordRSAPublicKey_Request {
@@ -235,6 +236,7 @@ message CAuthentication_AccessToken_GenerateForApp_Response {
 }
 
 message CAuthentication_RefreshToken_Enumerate_Request {
+	optional bool include_revoked = 1 [default = false];
 }
 
 message CAuthentication_RefreshToken_Enumerate_Response {
@@ -260,6 +262,7 @@ message CAuthentication_RefreshToken_Enumerate_Response {
 		optional .CAuthentication_RefreshToken_Enumerate_Response.TokenUsageEvent last_seen = 10;
 		optional int32 os_type = 11;
 		optional .EAuthenticationType authentication_type = 12 [default = k_EAuthenticationType_Unknown];
+		optional .EAuthTokenState effective_token_state = 13 [default = k_EAuthTokenState_Invalid];
 	}
 
 	repeated .CAuthentication_RefreshToken_Enumerate_Response.RefreshTokenDescription refresh_tokens = 1;
@@ -271,17 +274,6 @@ message CAuthentication_GetAuthSessionsForAccount_Request {
 
 message CAuthentication_GetAuthSessionsForAccount_Response {
 	repeated uint64 client_ids = 1;
-}
-
-message CAuthentication_MigrateMobileSession_Request {
-	optional fixed64 steamid = 1;
-	optional string token = 2;
-	optional string signature = 3;
-}
-
-message CAuthentication_MigrateMobileSession_Response {
-	optional string refresh_token = 1;
-	optional string access_token = 2;
 }
 
 message CAuthentication_Token_Revoke_Request {
@@ -374,16 +366,6 @@ message CAuthenticationSupport_MarkTokenCompromised_Request {
 message CAuthenticationSupport_MarkTokenCompromised_Response {
 }
 
-message CCloudGaming_CreateNonce_Request {
-	optional string platform = 1;
-	optional uint32 appid = 2;
-}
-
-message CCloudGaming_CreateNonce_Response {
-	optional string nonce = 1;
-	optional uint32 expiry = 2;
-}
-
 message CCloudGaming_GetTimeRemaining_Request {
 	optional string platform = 1;
 	repeated uint32 appid_list = 2;
@@ -411,7 +393,6 @@ service Authentication {
 	rpc GenerateAccessTokenForApp (.CAuthentication_AccessToken_GenerateForApp_Request) returns (.CAuthentication_AccessToken_GenerateForApp_Response);
 	rpc EnumerateTokens (.CAuthentication_RefreshToken_Enumerate_Request) returns (.CAuthentication_RefreshToken_Enumerate_Response);
 	rpc GetAuthSessionsForAccount (.CAuthentication_GetAuthSessionsForAccount_Request) returns (.CAuthentication_GetAuthSessionsForAccount_Response);
-	rpc MigrateMobileSession (.CAuthentication_MigrateMobileSession_Request) returns (.CAuthentication_MigrateMobileSession_Response);
 	rpc RevokeToken (.CAuthentication_Token_Revoke_Request) returns (.CAuthentication_Token_Revoke_Response);
 	rpc RevokeRefreshToken (.CAuthentication_RefreshToken_Revoke_Request) returns (.CAuthentication_RefreshToken_Revoke_Response);
 }
@@ -425,6 +406,5 @@ service AuthenticationSupport {
 }
 
 service CloudGaming {
-	rpc CreateNonce (.CCloudGaming_CreateNonce_Request) returns (.CCloudGaming_CreateNonce_Response);
 	rpc GetTimeRemaining (.CCloudGaming_GetTimeRemaining_Request) returns (.CCloudGaming_GetTimeRemaining_Response);
 }

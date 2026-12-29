@@ -1,28 +1,150 @@
 from steam.enums.base import SteamIntEnum
 
+class EAccessibilityContrastMode(SteamIntEnum):
+    EBrowserContrastMode_NoPreference = 0
+    EBrowserContrastMode_More = 1
+    EBrowserContrastMode_Less = 2
+
+class EAchievementProgressType(SteamIntEnum):
+    Invalid = 0
+    Int = 1
+    Float = 2
+
 class EACState(SteamIntEnum):
     Unknown = 0
     Disconnected = 1
     Connected = 2
     ConnectedSlow = 3
 
+class EAgencyRating(SteamIntEnum):
+    Invalid = 0
+    ESRB_RP = 1
+    ESRB_EC = 2
+    ESRB_E = 3
+    ESRB_E10 = 4
+    ESRB_T = 5
+    ESRB_M = 6
+    ESRB_AO = 7
+    ESRB_RPM = 8
+    PEGI_3 = 20
+    PEGI_4 = 21
+    PEGI_6 = 22
+    PEGI_7 = 23
+    PEGI_11 = 24
+    PEGI_12 = 25
+    PEGI_15 = 26
+    PEGI_16 = 27
+    PEGI_18 = 28
+    BBFC_U = 40
+    BBFC_UC = 41
+    BBFC_PG = 42
+    BBFC_12 = 43
+    BBFC_12A = 44
+    BBFC_15 = 45
+    BBFC_18 = 46
+    BBFC_R18 = 47
+    USK_0 = 60
+    USK_6 = 61
+    USK_12 = 62
+    USK_16 = 63
+    USK_18 = 64
+    OFLC_AU_G = 80
+    OFLC_AU_PG = 81
+    OFLC_AU_M = 82
+    OFLC_AU_MA15 = 83
+    OFLC_AU_R18 = 84
+    OFLC_AU_X18 = 85
+    OFLC_AU_CTC = 86
+    OFLC_NZ_G = 100
+    OFLC_NZ_PG = 101
+    OFLC_NZ_R13 = 102
+    OFLC_NZ_M = 103
+    OFLC_NZ_MA15 = 104
+    OFLC_NZ_R15 = 105
+    OFLC_NZ_R16 = 106
+    OFLC_NZ_R18 = 107
+    OFLC_NZ_X18 = 108
+    OFLC_NZ_CTC = 109
+    CERO_A = 120
+    CERO_B = 121
+    CERO_C = 122
+    CERO_D = 123
+    CERO_Z = 124
+    CERO_STATS = 125
+    CERO_SAMPLER = 126
+    CERO_RP = 127
+    GRAC_ALL = 140
+    GRAC_12 = 141
+    GRAC_15 = 142
+    GRAC_18 = 143
+    GRAC_19 = 144
+    GMEDIA_3 = 160
+    GMEDIA_7 = 161
+    GMEDIA_12 = 162
+    GMEDIA_16 = 163
+    GMEDIA_18 = 164
+    GMEDIA_21 = 165
+    GMEDIA_TBC = 166
+    DEJUS_L = 180
+    DEJUS_6 = 181
+    DEJUS_10 = 182
+    DEJUS_12 = 183
+    DEJUS_14 = 184
+    DEJUS_16 = 185
+    DEJUS_18 = 186
+    IMDA_AA16 = 200
+    IMDA_M18 = 201
+    FPB_A = 220
+    FPB_PG = 221
+    FPB_7_9PG = 222
+    FPB_10_12PG = 223
+    FPB_13 = 224
+    FPB_16 = 225
+    FPB_18 = 226
+    TESRI_G = 240
+    TESRI_P6 = 241
+    TESRI_C12 = 242
+    TESRI_C15 = 243
+    TESRI_R = 244
+    RARS_0 = 260
+    RARS_6 = 261
+    RARS_12 = 262
+    RARS_16 = 263
+    RARS_18 = 264
+    AGCOM_3 = 280
+    AGCOM_4 = 281
+    AGCOM_7 = 282
+    AGCOM_12 = 283
+    AGCOM_16 = 284
+    AGCOM_18 = 285
+    IGRS_3 = 300
+    IGRS_7 = 301
+    IGRS_13 = 302
+    IGRS_15 = 303
+    IGRS_18 = 304
+    Steam_Germany_0 = 320
+    Steam_Germany_6 = 321
+    Steam_Germany_10 = 322
+    Steam_Germany_12 = 323
+    Steam_Germany_13 = 324
+    Steam_Germany_14 = 325
+    Steam_Germany_15 = 326
+    Steam_Germany_16 = 327
+    Steam_Germany_17 = 328
+    Steam_Germany_18 = 329
+    Steam_Australia_0 = 340
+    Steam_Australia_PG = 341
+    Steam_Australia_M = 342
+    Steam_Australia_MA15 = 343
+    Steam_Australia_R18 = 344
+    CADPA_8 = 360
+    CADPA_12 = 361
+    CADPA_16 = 362
+
 class EAgreementType(SteamIntEnum):
     Invalid = -1
     GlobalSSA = 0
     ChinaSSA = 1
-
-class EAppAntiCheatType(SteamIntEnum):
-    EAppAntiCheatTypeNone = 0
-    EAppAntiCheatTypeEasyAC = 1
-    EAppAntiCheatTypeDenuvo = 2
-    EAppAntiCheatTypeBattlEye = 3
-    EAppAntiCheatTypeXignCode = 4
-    EAppAntiCheatTypePunkBuster = 5
-    EAppAntiCheatTypeVAC = 6
-    EAppAntiCheatTypeGameGuard = 7
-    EAppAntiCheatTypeHackShield = 8
-    EAppAntiCheatTypeAntiCheatExpert = 9
-    EAppAntiCheatTypeOther = 10
 
 class EAppCloudStatus(SteamIntEnum):
     EAppCloudStatusInvalid = 0
@@ -44,13 +166,10 @@ EAppContentDetectionType = SteamIntEnum('EAppContentDetectionType', {
     })
 
 class EAppControllerSupportLevel(SteamIntEnum):
+    EAppControllerSupportLevelUnknown = -1
     EAppControllerSupportLevelNone = 0
     EAppControllerSupportLevelPartial = 1
     EAppControllerSupportLevelFull = 2
-
-class EAppGameEngineType(SteamIntEnum):
-    EAppGameEngineTypeNone = 0
-    EAppGameEngineTypeUnreal = 1
 
 class EAppGamepadGyroTrackpadSupportLevel(SteamIntEnum):
     EAppGamepadGyroTrackpadSupportLevelUnknown = -1
@@ -64,6 +183,11 @@ class EAppHDRSupport(SteamIntEnum):
     EHDRSupport_HDR = 2
     EHDRSupport_HDR_Broken = 3
     EHDRSupport_HDR_RequiresUserAction = 4
+
+class EAppRatingSource(SteamIntEnum):
+    Invalid = 0
+    Official = 1
+    Generated = 2
 
 class EAppReportType(SteamIntEnum):
     Invalid = 0
@@ -81,6 +205,23 @@ class EAppReportType(SteamIntEnum):
     Other = 12
     Broken = 13
     AIContentReport = 14
+
+class EAppTestType(SteamIntEnum):
+    BuildReview = 0
+    StorePageReview = 1
+    SteamChina_BuildReview = 2
+    SteamChina_StorePageReview = 3
+    SteamChinaPlatformOperator_StorePageReview = 4
+    SteamChinaPlatformOperator_BuildReview = 5
+    SteamDeckCompatibilityReview = 6
+    SteamFrameCompatibilityReview = 7
+
+class EAssetPropertyType(SteamIntEnum):
+    Unknown = 0
+    Float = 1
+    Int = 2
+    String = 3
+    MAX = 4
 
 class EAsyncGameSessionUserState(SteamIntEnum):
     EAsyncGameSessionUserStateUnknown = -1
@@ -131,6 +272,7 @@ class EAuthTokenPlatformType(SteamIntEnum):
     SteamClient = 1
     WebBrowser = 2
     MobileApp = 3
+    PAT = 4
 
 class EAuthTokenRevokeAction(SteamIntEnum):
     EAuthTokenRevokeLogout = 0
@@ -167,6 +309,10 @@ class EBatteryState(SteamIntEnum):
     Discharging = 1
     Charging = 2
     Full = 3
+
+class EBluetoothAudioPreference(SteamIntEnum):
+    Quality = 0
+    Latency = 1
 
 class EBluetoothDeviceType(SteamIntEnum):
     BluetoothDeviceType_Invalid = 0
@@ -253,6 +399,13 @@ class EBrowserGPUStatus(SteamIntEnum):
     DisabledChildCommandLine = 9
     DisabledCompositingCommandLine = 10
 
+class ECaptureFailedReason(SteamIntEnum):
+    ECaptureFailedReasonNone = 0
+    ECaptureFailedReasonUnknown = 1
+    ECaptureFailedReasonPipewireRequired = 2
+    ECaptureFailedReasonPipewirePermissions = 3
+    ECaptureFailedReasonMacOSPermissions = 4
+
 class EChatRoomGroupRank(SteamIntEnum):
     Default = 0
     Viewer = 10
@@ -287,6 +440,10 @@ class EChatRoomMessageReactionType(SteamIntEnum):
     Emoticon = 1
     Sticker = 2
 
+class EChatRoomNotice(SteamIntEnum):
+    Invalid = 0
+    Suspicious = 1
+
 class EChatRoomNotificationLevel(SteamIntEnum):
     EChatroomNotificationLevel_Invalid = 0
     EChatroomNotificationLevel_None = 1
@@ -305,11 +462,20 @@ class EChatRoomServerMessage(SteamIntEnum):
     EChatRoomServerMsg_ChatRoomTaglineChanged = 9
     EChatRoomServerMsg_ChatRoomAvatarChanged = 10
     EChatRoomServerMsg_AppCustom = 11
+    EChatRoomServerMsg_JoinedMany = 12
+    EChatRoomServerMsg_PartedMany = 13
+    EChatRoomServerMsg_InvitedMany = 14
+
+class EChatSessionNotice(SteamIntEnum):
+    Invalid = 0
+    Suspicious = 1
 
 class EChildProcessQueryCommand(SteamIntEnum):
     Invalid = 0
     GpuTopology = 1
-    Max = 2
+    EnumerateHostAppsLinux = 2
+    GetHostAppLinux = 3
+    Max = 4
 
 class EChildProcessQueryExitCode(SteamIntEnum):
     Success = 0
@@ -318,6 +484,25 @@ class EChildProcessQueryExitCode(SteamIntEnum):
     ErrorUnimplemented = -3
     ErrorFileSave = -4
     ErrorNotSupportedByPlatform = -5
+
+class EClanImageFileType(SteamIntEnum):
+    Unknown = 0
+    JPEG = 1
+    GIF = 2
+    PNG = 3
+    MP4 = 4
+    WEBM = 5
+    VTT = 6
+    SRT = 7
+    SVG = 8
+    XML = 9
+    WEBP = 10
+
+EClanImageGroup = SteamIntEnum('EClanImageGroup', {
+    'None': 0,
+    'Announcement': 1,
+    'Curator': 2,
+    })
 
 class EClientExecutionSite(SteamIntEnum):
     EClientExecutionSiteInvalid = 0
@@ -337,9 +522,7 @@ class EClientNotificationType(SteamIntEnum):
     FriendMessage = 8
     GroupChatMessage = 9
     FriendInviteRollup = 10
-    FamilySharingDeviceAuthorizationChanged = 11
     FamilySharingStopPlaying = 12
-    FamilySharingLibraryAvailable = 13
     Screenshot = 14
     CloudSyncFailure = 15
     CloudSyncConflict = 16
@@ -385,6 +568,15 @@ class EClientNotificationType(SteamIntEnum):
     GameRecordingStop = 56
     GameRecordingUserMarkerAdded = 57
     GameRecordingInstantClip = 58
+    PlaytestInvite = 59
+    TradeReversal = 60
+    HardwareUpdateAvailable = 61
+    ControllerLowBattery = 62
+    ControllerConnected = 63
+    ControllerDisconnected = 64
+    LoggedInAsUser = 65
+    RestartNeeded = 66
+    RedeemFramePromo = 67
 
 class EClientSettingStore(SteamIntEnum):
     Invalid = 0
@@ -436,7 +628,7 @@ class ECodecUsagePlatform(SteamIntEnum):
     ECodecUsagePlatformWindows = 1
     ECodecUsagePlatformMacOS = 2
     ECodecUsagePlatformLinux = 3
-    ECodecUsagePlatformSteamDeck = 4
+    ECodecUsagePlatformSteamHardware = 4
 
 class ECodecUsageReason(SteamIntEnum):
     ECodecUsageReasonUnknown = 0
@@ -449,6 +641,23 @@ class EColorGamutLabelSet(SteamIntEnum):
     ColorGamutLabelSet_Default = 0
     ColorGamutLabelSet_sRGB_Native = 1
     ColorGamutLabelSet_Native_sRGB_Boosted = 2
+
+class ECommentDeleteReason(SteamIntEnum):
+    Invalid = 0
+    User = 1
+    ThreadOwner = 2
+    Moderator = 3
+    Support = 4
+    Spam = 5
+    AccountDeletion = 6
+
+class ECommentReportAction(SteamIntEnum):
+    Invalid = 0
+    NoAction = 1
+    Deleted = 2
+    Hidden = 3
+    ExternalDelete = 4
+    ThreadDeleted = 5
 
 class ECommentThreadType(SteamIntEnum):
     ECommentThreadTypeInvalid = 0
@@ -501,6 +710,9 @@ ECompromiseDetectionType = SteamIntEnum('ECompromiseDetectionType', {
     'Manual': 3,
     'TicketAction': 4,
     'MaliciousRefund': 5,
+    'Move2FA': 6,
+    'DeviceType': 7,
+    'LeakedCredentialList': 8,
     })
 
 class EContentCheckProvider(SteamIntEnum):
@@ -528,6 +740,167 @@ EContentHubDiscountFilterType = SteamIntEnum('EContentHubDiscountFilterType', {
     'None': 0,
     'DiscountsOnly': 1,
     'PrioritizeDiscounts': 2,
+    })
+
+class EContentModerationSanction(SteamIntEnum):
+    Invalid = 0
+    Deleted = 1
+    CommunityBanned = 2
+    HubBanned = 3
+    TradeBanned = 4
+    CommentHistoryDeleted = 5
+    Relabelled = 6
+    MarkAsSuspicious = 7
+    Warned = 8
+    KickedFromGroup = 9
+    HarassmentBanned = 10
+    HarassmentStrike = 11
+    Escalate = 12
+    MarkedIncompatible = 13
+    MAX = 14
+
+class EContentModeratorLevel(SteamIntEnum):
+    Any = 0
+    Supervisor = 1
+    Valve = 10
+    MAX = 11
+
+EContentReportReason = SteamIntEnum('EContentReportReason', {
+    'Invalid': 0,
+    'None': 1,
+    'Unknown': 2,
+    'Harassment': 3,
+    'BullyingAndIntimidation': 4,
+    'Stalking': 5,
+    'Doxxing': 6,
+    'OtherHarassment': 7,
+    'EncouragingViolence': 8,
+    'EncouragingSelfHarm': 9,
+    'EncouragingSuicide': 10,
+    'OtherViolenceOrSelfHarm': 11,
+    'PhishingOrAccountTheft': 12,
+    'AttemptedScamming': 13,
+    'LinkingToMaliciousContent': 14,
+    'Impersonation': 15,
+    'OtherScamsAndTheft': 16,
+    'EncouragingTerrorism': 17,
+    'OrganizingTerrorism': 18,
+    'OtherTerrorism': 19,
+    'TargetedAbuse': 20,
+    'NamingAndShaming': 21,
+    'Discrimination': 22,
+    'OtherAbuse': 23,
+    'Trolling': 24,
+    'Baiting': 25,
+    'Derailing': 26,
+    'OtherDisruptive': 27,
+    'Spam': 28,
+    'Begging': 29,
+    'Reposting': 30,
+    'OtherOffTopic': 31,
+    'CSAMSexualContent': 32,
+    'CSAMGroomingOrEnticement': 33,
+    'CSAMOther': 34,
+    'NudityOrSexualContent': 35,
+    'NonConsensualMaterial': 36,
+    'Advertising': 37,
+    'ReferralLinks': 38,
+    'Gambling': 39,
+    'Raffles': 40,
+    'OtherCommercialActivity': 41,
+    'InauthenticReview': 42,
+    'HiddenAdvertisementOrCommercialCommunication': 43,
+    'MisleadingInformationAboutGoodsOrServices': 44,
+    'MisleadingInformationAboutConsumerRights': 45,
+    'NoncomplianceWithPricingRegulations': 46,
+    'RightToBeForgottenViolation': 47,
+    'MissingProcessingGroundForData': 48,
+    'OtherDataProtectionAndPrivacyViolation': 49,
+    'GenderedHarassment': 50,
+    'GenderedBullyingAndIntimidation': 51,
+    'GenderedStalking': 52,
+    'GenderedDoxxing': 53,
+    'GenderedOtherHarassment': 54,
+    'GenderedEncouragingViolence': 55,
+    'GenderedTargetedAbuse': 56,
+    'CSAMFakedSexualContent': 57,
+    'GenderedNonConsensualMaterial': 58,
+    'FakedGenderedNonConsensualMaterial': 59,
+    'FakedNonConsensualMaterial': 60,
+    'NegativeEffectonDiscourseOrElections': 61,
+    'QuotesModeratedContent': 62,
+    'CredibleThreatOfViolence': 63,
+    'AutoCreatedOnModeration': 64,
+    'Piracy': 65,
+    'ToSViolation': 66,
+    'Miscategorized': 67,
+    'BypassingProfanityFilter': 68,
+    'BulkDeletion': 69,
+    'Malware': 70,
+    'MAX': 71,
+    })
+
+class EContentReportResolution(SteamIntEnum):
+    Unresolved = 0
+    Acquitted = 1
+    Removed = 2
+    Relabelled = 3
+    Suspicious = 4
+    HarassmentStrike = 5
+    Purged = 6
+    DisconnectedFromApp = 7
+    SuspiciousIncludingUpvoters = 8
+    VisibilityChanged = 9
+    CountryRestrictionsChanged = 10
+    RemoveAndWarn = 11
+    RemoveAndBan = 12
+    RemoveAndKick = 13
+    Sanctioned = 14
+    Sustained = 15
+    Broken = 16
+    MAX = 17
+
+class EContentReportSubjectAction(SteamIntEnum):
+    Invalid = 0
+    Unresolved = 1
+    Sanctioned = 2
+    Acquitted = 3
+    Cancelled = 4
+    Updated = 5
+    Escalated = 6
+    Disputed = 7
+    Sustained = 8
+    Locked = 9
+    Unlocked = 10
+    Deleted = 11
+    Warned = 12
+    BannedFromHub = 13
+    BannedFromCommunity = 14
+    TradeBanned = 15
+    MarkedAsSuspicious = 16
+    ResetContent = 17
+    EscalatedForCSAM = 18
+    EscalatedForTerrorism = 19
+    Claimed = 20
+    Released = 21
+    PrivateMessaged = 22
+    OwnerDisputed = 23
+
+class EContentReportSubjectType(SteamIntEnum):
+    Invalid = 0
+    ForumPost = 1
+    CommentThread = 2
+    UGCFile = 3
+    FriendChatMsg = 4
+    ChatRoomMsg = 5
+    ChatGroup = 6
+    MAX = 7
+
+EControlledLegalCategoryStatus = SteamIntEnum('EControlledLegalCategoryStatus', {
+    'None': 0,
+    'Accused': 1,
+    'Convicted': 2,
+    'Acquitted': 3,
     })
 
 class EControllerElementType(SteamIntEnum):
@@ -579,6 +952,16 @@ class EDiskSpaceType(SteamIntEnum):
     eDiskSpaceType_Recording = 0
     eDiskSpaceType_Clip = 1
 
+class EDisplayManagerRGBRange(SteamIntEnum):
+    Automatic = 0
+    Full = 1
+    Limited = 2
+
+class EDisplayPowerState(SteamIntEnum):
+    Invalid = 0
+    Off = 1
+    On = 2
+
 class EDisplayStatus(SteamIntEnum):
     EDisplayStatusInvalid = 0
     EDisplayStatusLaunching = 1
@@ -620,6 +1003,26 @@ class EDisplayStatus(SteamIntEnum):
     EDisplayStatusDownloadFailed = 38
     EDisplayStatusUpdateFailed = 39
 
+class EDisplayStyle(SteamIntEnum):
+    EDisplayStyleLetterbox = 0
+    EDisplayStyleStretch = 1
+    EDisplayStyleZoom = 2
+
+EDLCHighlightReason = SteamIntEnum('EDLCHighlightReason', {
+    'None': 0,
+    'New': 1,
+    'ComingSoon': 2,
+    'PlayerFavorite': 3,
+    'Recommended': 4,
+    'NewPlayers': 5,
+    })
+
+class EEnhancedMarketAppearanceStatus(SteamIntEnum):
+    EnhancedMarketAppearanceStatus_None = 0
+    EnhancedMarketAppearanceStatus_Pending = 1
+    EnhancedMarketAppearanceStatus_InProgress = 2
+    EnhancedMarketAppearanceStatus_Completed = 3
+
 class EExportCodec(SteamIntEnum):
     Default = 0
     H264 = 1
@@ -632,6 +1035,8 @@ class EExternalSaleEventType(SteamIntEnum):
     Region = 3
     Theme = 4
     Franchise = 5
+    LockedPublisher = 6
+    LockedFranchise = 7
 
 class EFamilyGroupChangeLogType(SteamIntEnum):
     InvalidChangeType = 0
@@ -704,6 +1109,17 @@ class EFrameAccumulatedStat(SteamIntEnum):
     EFrameStatClientBitrateKbitPerSec = 16
     EFrameStatLinkBandwidthKbitPerSec = 17
     EFrameStatPacketLossPercentage = 18
+
+class EFrameRateReportEnabled(SteamIntEnum):
+    Unset = 0
+    Enabled = 1
+    Disabled = 2
+
+class EGameFrameRateReportingPreference(SteamIntEnum):
+    Unset = 0
+    No = 1
+    Yes_Anonymous = 2
+    Yes_NonAnonymous = 3
 
 class EGameRecordingErrorType(SteamIntEnum):
     EGameRecordingErrorGeneral = 1
@@ -801,6 +1217,29 @@ class EGRMode(SteamIntEnum):
     Always = 1
     Manual = 2
 
+class EHardwareCompatibilityFeedbackDetails(SteamIntEnum):
+    Unset = 0
+    Performance = 1
+    Stability = 2
+    Legibility = 4
+    Input = 8
+    Other = 16
+
+class EHardwareUpdateDeviceType(SteamIntEnum):
+    Triton_BL = 0
+    Proteus_BL = 1
+    Triton_USB = 2
+    Triton_BLE = 3
+    Triton_ESB = 4
+    Proteus_USB = 5
+    Nereid_USB = 6
+
+class EHardwareUpdatePriority(SteamIntEnum):
+    Low = 0
+    Normal = 1
+    Suggested = 2
+    Required = 3
+
 class EHDRToneMapOperator(SteamIntEnum):
     Invalid = 0
     Uncharted = 1
@@ -831,6 +1270,13 @@ class EInputMode(SteamIntEnum):
     EInputModeController = 2
     EInputModeMouseAndController = 3
 
+class EInteractiveElement(SteamIntEnum):
+    Invalid = 0
+    InGamePurchases = 1
+    InGamePurchasesOfRandomizedItems = 2
+    InGameChat = 3
+    OnlineInteractivity = 4
+
 class EJSRegisterMethodType(SteamIntEnum):
     Invalid = 0
     Function = 1
@@ -839,6 +1285,14 @@ class EJSRegisterMethodType(SteamIntEnum):
 
 class EKeyEscrowUsage(SteamIntEnum):
     EKeyEscrowUsageStreamingDevice = 0
+
+class ELEDManagerMode(SteamIntEnum):
+    ELEDManagerModeInvalid = 0
+    ELEDManagerModeLogon = 1
+    ELEDManagerModeIdle = 2
+    ELEDManagerModeDownload = 3
+    ELEDManagerModeCustomize = 4
+    ELEDManagerModeCustomizeStartup = 5
 
 class ELobbyStatus(SteamIntEnum):
     ELobbyStatusInvalid = 0
@@ -865,6 +1319,8 @@ class EMarketingMessageClickLocation(SteamIntEnum):
     Button = 2
     DlcCapsule = 3
     HeaderArea = 4
+    GameCapsule = 5
+    PartnerEvent = 6
 
 class EMarketingMessageLookupType(SteamIntEnum):
     EMarketingMessageLookupInvalid = 0
@@ -872,6 +1328,7 @@ class EMarketingMessageLookupType(SteamIntEnum):
     EMarketingMessageLookupActive = 2
     EMarketingMessageLookupByTitleWithType = 3
     EMarketingMessageLookupByGIDList = 4
+    EMarketingMessageLookupByAssociatedID = 5
 
 class EMarketingMessageTemplateType(SteamIntEnum):
     EMarketingMessageTemplate_Unknown = 0
@@ -882,7 +1339,8 @@ class EMarketingMessageTemplateType(SteamIntEnum):
     EMarketingMessageTemplate_Replay = 5
     EMarketingMessageTemplate_Event = 6
     EMarketingMessageTemplate_AutoRender = 7
-    EMarketingMessageTemplate_MAX = 8
+    EMarketingMessageTemplate_SaleItems = 8
+    EMarketingMessageTemplate_MAX = 9
 
 class EMarketingMessageType(SteamIntEnum):
     EMarketingMessageInvalid = 0
@@ -902,6 +1360,7 @@ class EMarketingMessageType(SteamIntEnum):
     EMarketingMessageFreeWeekend = 14
     EMarketingMessageSalePages = 15
     EMarketingMessagePlaytestAvailable = 16
+    EMarketingMessageNewGame = 17
 
 class EMarketingMessageVisibility(SteamIntEnum):
     EMarketingMessageVisibleBeta = 1
@@ -921,7 +1380,7 @@ class EMMSLobbyStatus(SteamIntEnum):
 
 class EMouseMode(SteamIntEnum):
     EMouseModeUnknown = 0
-    EMouseModeRelativeCursor = 1
+    EMouseModeRelativeCursor_OBSOLETE = 1
     EMouseModeAbsoluteCursor = 2
     EMouseModeTouch = 3
     EMouseModeRelative = 4
@@ -963,6 +1422,7 @@ class EMsg(SteamIntEnum):
     EMsgTimestampResponse = 150
     EMsgServiceMethodCallFromClient = 151
     EMsgServiceMethodSendToClient = 152
+    EMsgShellStatsToAggregator = 153
     EMsgBaseShell = 200
     EMsgAssignSysID = 200
     EMsgExit = 201
@@ -992,6 +1452,10 @@ class EMsg(SteamIntEnum):
     EMsgUpdateScheduledTaskEnableStateResponse_TEST = 245
     EMsgContentDescriptionDeltaUpdate = 246
     EMsgGMShellAndServerAddressUpdates = 247
+    EMsgGMDynamicRoutingUpdate = 248
+    EMsgEnsureBillingConfigReload_TEST = 249
+    EMsgEnsureBillingConfigReloadResponse_TEST = 250
+    EMsgHubShellHubSet = 251
     EMsgBaseGM = 300
     EMsgHeartbeat = 300
     EMsgShellFailed = 301
@@ -1019,6 +1483,10 @@ class EMsg(SteamIntEnum):
     EMsgGMStatsForwardToAdminConnections = 338
     EMsgGMGetModifiedConVars = 339
     EMsgGMGetModifiedConVarsResponse = 340
+    EMsgGMNeedShellAndServerAddresses = 341
+    EMsgGMAdminStatsSubscribe = 342
+    EMsgGMAdminStatsTablesWanted = 343
+    EMsgGMHotfixDeployedToShells = 344
     EMsgBaseAIS = 400
     EMsgAISRequestContentDescription = 402
     EMsgAISGetPackageChangeNumber = 405
@@ -1027,11 +1495,11 @@ class EMsg(SteamIntEnum):
     EMsgAIGetAppGCFlagsResponse = 424
     EMsgAIGetAppList = 425
     EMsgAIGetAppListResponse = 426
-    EMsgAISGetCouponDefinition = 429
-    EMsgAISGetCouponDefinitionResponse = 430
     EMsgAISUpdateSubordinateContentDescription = 431
     EMsgAISUpdateSubordinateContentDescriptionResponse = 432
-    EMsgAISTestEnableGC = 433
+    EMsgAISBroadcastSubordinateContentDescription = 434
+    EMsgProductInfoChangedNotification = 435
+    EMsgProductInfoCacheStatus = 436
     EMsgBaseAM = 500
     EMsgAMUpdateUserBanRequest = 504
     EMsgAMAddLicense = 505
@@ -1147,18 +1615,14 @@ class EMsg(SteamIntEnum):
     EMsgClientRemoveFriend = 714
     EMsgClientGamesPlayedNoDataBlob = 715
     EMsgClientChangeStatus = 716
-    EMsgClientVacStatusResponse = 717
     EMsgClientFriendMsg = 718
     EMsgClientGameConnect_obsolete = 719
     EMsgClientGamesPlayed2_obsolete = 720
     EMsgClientGameEnded_obsolete = 721
     EMsgClientSystemIM = 726
     EMsgClientSystemIMAck = 727
-    EMsgClientGetLicenses = 728
     EMsgClientGetLegacyGameKey = 730
     EMsgClientContentServerLogOn_Deprecated = 731
-    EMsgClientAckVACBan2 = 732
-    EMsgClientGetPurchaseReceipts = 736
     EMsgClientGamesPlayed3_obsolete = 738
     EMsgClientAckGuestPass = 740
     EMsgClientRedeemGuestPass = 741
@@ -1166,7 +1630,6 @@ class EMsg(SteamIntEnum):
     EMsgClientRegisterKey = 743
     EMsgClientInviteUserToClan = 744
     EMsgClientAcknowledgeClanInvite = 745
-    EMsgClientPurchaseWithMachineID = 746
     EMsgClientAppUsageEvent = 747
     EMsgClientLogOnResponse = 751
     EMsgClientSetHeartbeatRate = 755
@@ -1187,7 +1650,6 @@ class EMsg(SteamIntEnum):
     EMsgClientGameConnectTokens = 779
     EMsgClientLicenseList = 780
     EMsgClientVACBanStatus = 782
-    EMsgClientEncryptPct = 784
     EMsgClientGetLegacyGameKeyResponse = 785
     EMsgClientAddFriend = 791
     EMsgClientAddFriendResponse = 792
@@ -1239,8 +1701,6 @@ class EMsg(SteamIntEnum):
     EMsgGSStatusUpdate_Unused = 907
     EMsgGSServerType = 908
     EMsgGSPlayerList = 909
-    EMsgGSGetUserAchievementStatus = 910
-    EMsgGSGetUserAchievementStatusResponse = 911
     EMsgGSGetPlayStats = 918
     EMsgGSGetPlayStatsResponse = 919
     EMsgGSGetUserGroupStatus = 920
@@ -1267,6 +1727,7 @@ class EMsg(SteamIntEnum):
     EMsgAdminGCGetCommandListResponse = 1026
     EMsgFBSConnectionData = 1027
     EMsgAdminMsgSpew = 1028
+    EMsgAdminClientInfo = 1029
     EMsgBaseFBS = 1100
     EMsgFBSReqVersion = 1100
     EMsgFBSVersionInfo = 1101
@@ -1302,6 +1763,9 @@ class EMsg(SteamIntEnum):
     EMsgFBSBootstrapperPackageTransferProgress = 1132
     EMsgFBSRestartBootstrapper = 1133
     EMsgFBSPauseFrozenDumps = 1134
+    EMsgFBSDeployStoredHotFix = 1135
+    EMsgFBSQueryHotfixPackages = 1136
+    EMsgFBSQueryHotfixPackagesResponse = 1137
     EMsgBaseFileXfer = 1200
     EMsgFileXferRequest = 1200
     EMsgFileXferResponse = 1201
@@ -1392,9 +1856,6 @@ class EMsg(SteamIntEnum):
     EMsgATSUFSPerfTestTask = 1504
     EMsgATSUFSPerfTestResponse = 1505
     EMsgATSCycleTCM = 1506
-    EMsgATSInitDRMSStressTest = 1507
-    EMsgATSCallTest = 1508
-    EMsgATSCallTestReply = 1509
     EMsgATSStartExternalStress = 1510
     EMsgATSExternalStressJobStart = 1511
     EMsgATSExternalStressJobQueued = 1512
@@ -1427,6 +1888,7 @@ class EMsg(SteamIntEnum):
     EMsgCMSetSecrets = 1704
     EMsgCMGetSecrets = 1705
     EMsgCMRemotePlayReplyPacket = 1706
+    EMsgCMRemotePlayOffline = 1707
     EMsgBaseGC = 2200
     EMsgGCCmdRevive = 2203
     EMsgGCCmdDown = 2206
@@ -1473,7 +1935,6 @@ class EMsg(SteamIntEnum):
     EMsgSMExpensiveReport = 2902
     EMsgSMHourlyReport = 2903
     EMsgSMPartitionRenames = 2905
-    EMsgSMMonitorSpace = 2906
     EMsgSMTestNextBuildSchemaConversion = 2907
     EMsgSMTestNextBuildSchemaConversionResponse = 2908
     EMsgBaseTest = 3000
@@ -1590,7 +2051,6 @@ class EMsg(SteamIntEnum):
     EMsgAMGetCommunityPrivacyState = 4116
     EMsgAMGetCommunityPrivacyStateResponse = 4117
     EMsgAMCheckClanInviteRateLimiting = 4118
-    EMsgUGSGetUserAchievementStatus = 4119
     EMsgAMGetIgnored = 4120
     EMsgAMGetIgnoredResponse = 4121
     EMsgAMSetIgnoredResponse = 4122
@@ -1615,7 +2075,6 @@ class EMsg(SteamIntEnum):
     EMsgAMCheckClanMembershipResponse = 4161
     EMsgAMProbeClanMembershipList = 4162
     EMsgAMProbeClanMembershipListResponse = 4163
-    EMsgUGSGetUserAchievementStatusResponse = 4164
     EMsgAMGetFriendsLobbies = 4165
     EMsgAMGetFriendsLobbiesResponse = 4166
     EMsgAMGetUserFriendNewsResponse = 4172
@@ -1792,6 +2251,8 @@ class EMsg(SteamIntEnum):
     EMsgAMECommPayPayment = 4423
     EMsgAMECommPayPaymentResponse = 4424
     EMsgAMSetRemoteClientID = 4425
+    EMsgAMNuveiPayment = 4426
+    EMsgAMNuveiPaymentResponse = 4427
     EMsgBasePSRange = 5000
     EMsgPSIsValidShoppingCart = 5003
     EMsgPSIsValidShoppingCartResponse = 5004
@@ -1867,8 +2328,6 @@ class EMsg(SteamIntEnum):
     EMsgClientEnableTestLicenseResponse = 5444
     EMsgClientDisableTestLicense = 5445
     EMsgClientDisableTestLicenseResponse = 5446
-    EMsgClientRequestValidationMail = 5448
-    EMsgClientRequestValidationMailResponse = 5449
     EMsgClientCheckAppBetaPassword = 5450
     EMsgClientCheckAppBetaPasswordResponse = 5451
     EMsgClientToGC = 5452
@@ -1933,10 +2392,6 @@ class EMsg(SteamIntEnum):
     EMsgClientAMGetClanOfficersResponse = 5532
     EMsgClientFriendProfileInfo = 5535
     EMsgClientFriendProfileInfoResponse = 5536
-    EMsgClientUpdateMachineAuth = 5537
-    EMsgClientUpdateMachineAuthResponse = 5538
-    EMsgClientReadMachineAuth = 5539
-    EMsgClientReadMachineAuthResponse = 5540
     EMsgClientScreenshotsChanged = 5543
     EMsgClientLaunchClientApp = 5544
     EMsgClientLaunchClientAppResponse = 5545
@@ -2036,16 +2491,6 @@ class EMsg(SteamIntEnum):
     EMsgAMGMSGameServerUpdate = 6405
     EMsgAMGMSGameServerRemove = 6406
     EMsgGameServerOutOfDate = 6407
-    EMsgDeviceAuthorizationBase = 6500
-    EMsgClientAuthorizeLocalDeviceRequest = 6501
-    EMsgClientAuthorizeLocalDeviceResponse = 6502
-    EMsgClientDeauthorizeDeviceRequest = 6503
-    EMsgClientDeauthorizeDevice = 6504
-    EMsgClientUseLocalDeviceAuthorizations = 6505
-    EMsgClientGetAuthorizedDevices = 6506
-    EMsgClientGetAuthorizedDevicesResponse = 6507
-    EMsgAMNotifySessionDeviceAuthorized = 6508
-    EMsgClientAuthorizeLocalDeviceNotification = 6509
     EMsgMMSBase = 6600
     EMsgClientMMSCreateLobby = 6601
     EMsgClientMMSCreateLobbyResponse = 6602
@@ -2076,6 +2521,8 @@ class EMsg(SteamIntEnum):
     EMsgClientMMSGetLobbyStatusResponse = 6627
     EMsgMMSGetLobbyList = 6628
     EMsgMMSGetLobbyListResponse = 6629
+    EMsgMMSRoutingOverride = 6630
+    EMsgGameServerPolicyUpdate = 6631
     EMsgNonStdMsgBase = 6800
     EMsgNonStdMsgMemcached = 6801
     EMsgNonStdMsgHTTPServer = 6802
@@ -2087,7 +2534,6 @@ class EMsg(SteamIntEnum):
     EMsgNonStdMsgTests = 6808
     EMsgNonStdMsgUMQpipeAAPL = 6809
     EMSgNonStdMsgSyslog = 6810
-    EMsgNonStdMsgLogsink = 6811
     EMsgNonStdMsgSteam2Emulator = 6812
     EMsgNonStdMsgRTMPServer = 6813
     EMsgNonStdMsgWebSocket = 6814
@@ -2204,8 +2650,8 @@ class EMsg(SteamIntEnum):
     EMsgRMDeleteMemcachedKeys = 7803
     EMsgRMRemoteInvoke = 7804
     EMsgBadLoginIPList = 7805
-    EMsgRMMsgTraceAddTrigger = 7806
-    EMsgRMMsgTraceRemoveTrigger = 7807
+    EMsgRMMsgTraceAddOrUpdateTrigger = 7806
+    EMsgRMMsgTraceRemoveTriggers = 7807
     EMsgRMMsgTraceEvent = 7808
     EMsgUGSBase = 7900
     EMsgUGSUpdateGlobalStats = 7900
@@ -2237,8 +2683,6 @@ class EMsg(SteamIntEnum):
     EMsgBoxMonitorBase = 8700
     EMsgBoxMonitorReportRequest = 8700
     EMsgBoxMonitorReportResponse = 8701
-    EMsgLogsinkBase = 8800
-    EMsgLogsinkWriteReport = 8800
     EMsgPICSBase = 8900
     EMsgClientPICSChangesSinceRequest = 8901
     EMsgClientPICSChangesSinceResponse = 8902
@@ -2296,12 +2740,7 @@ class EMsg(SteamIntEnum):
     EMsgClientGetEmoticonList = 9330
     EMsgClientEmoticonList = 9331
     EMsgSLCBase = 9400
-    EMsgSLCUserSessionStatus = 9400
-    EMsgSLCRequestUserSessionStatus = 9401
-    EMsgSLCSharedLicensesLockStatus = 9402
-    EMsgClientSharedLibraryLockStatus = 9405
     EMsgClientSharedLibraryStopPlaying = 9406
-    EMsgSLCSharedLibraryChanged = 9408
     EMsgRemoteClientBase = 9500
     EMsgRemoteClientAuth_OBSOLETE = 9500
     EMsgRemoteClientAuthResponse_OBSOLETE = 9501
@@ -2326,6 +2765,24 @@ class EMsg(SteamIntEnum):
     EMsgRemoteClientAuthorizationConfirmed = 9520
     EMsgRemoteClientProofRequest = 9521
     EMsgRemoteClientProofResponse = 9522
+    EMsgRemoteClientWifiAPStatus = 9523
+    EMsgRemoteClientPairWifiAP = 9524
+    EMsgRemoteClientPairWifiAPResponse = 9525
+    EMsgRemoteClientDownloadScheduleChanged = 9526
+    EMsgRemoteClientDownloadItemScheduleChanged = 9527
+    EMsgRemoteClientAppUpdateStopped = 9528
+    EMsgRemoteClientAppDownloadStats = 9529
+    EMsgRemoteClientAppUploadStats = 9530
+    EMsgRemoteClientAppInfoUpdateComplete = 9531
+    eMsgRemoteClientDownloadsManagement = 9532
+    eMsgRemoteClientDownloadingAppID = 9533
+    eMsgRemoteClientPeerContentServerChanged = 9534
+    eMsgRemoteClientRestrictAutoUpdatesChanged = 9535
+    eMsgRemoteClientSuspendLanPeerContent = 9536
+    eMsgRemoteClientUpdateDownloadsController = 9537
+    EMsgRemoteClientAcceptAllEULAs = 9538
+    EMsgRemoteClientInstallApp = 9539
+    EMsgRemoteClientInstallAppResponse = 9540
     EMsgClientConcurrentSessionsBase = 9600
     EMsgClientPlayingSessionState = 9600
     EMsgClientKickPlayingSession = 9601
@@ -2439,6 +2896,29 @@ class EPlaytestStatus(SteamIntEnum):
     ETesterStatusPending = 1
     ETesterStatusInvited = 2
     ETesterStatusGranted = 3
+    ETesterStatusExpired = 4
+
+class EPressOutletAction(SteamIntEnum):
+    Invalid = 0
+    Granted = 1
+    Removed = 2
+    Created = 3
+    Updated = 4
+    Deleted = 5
+    Undeleted = 6
+    StagedAdd = 7
+    StagedDelete = 8
+    EnterStaging = 9
+    ExitStaging = 10
+    ReverseStagedAdd = 11
+    ReverseStagedDelete = 12
+    MAX = 13
+
+class EPressOutletMemberPendingState(SteamIntEnum):
+    Member = 0
+    StagedDelete = 1
+    StagedAdd = 2
+    MAX = 3
 
 class EProfileCustomizationStyle(SteamIntEnum):
     EProfileCustomizationStyleDefault = 0
@@ -2511,6 +2991,7 @@ class EProtoClanEventType(SteamIntEnum):
     EClanSeasonUpdate = 33
     EClanCrosspostEvent = 34
     EClanInGameEventGeneral = 35
+    EClanCreatorHome = 36
 
 class EProtoExecutionSite(SteamIntEnum):
     EProtoExecutionSiteUnknown = 0
@@ -2557,6 +3038,61 @@ EPurchaseRequestAction = SteamIntEnum('EPurchaseRequestAction', {
     'MAX': 5,
     })
 
+class EQueryCache(SteamIntEnum):
+    eQueryCacheInvalid = 0
+    eQueryCacheAchievements = 1
+    eQueryCacheStoreItems = 2
+
+class EQueryFilesSearchTextTarget(SteamIntEnum):
+    AllText = 0
+    Title = 1
+    Description = 2
+
+EQueryFilesSpecialFilter = SteamIntEnum('EQueryFilesSpecialFilter', {
+    'None': 0,
+    'AcceptedForUse': 1,
+    'FavoritedByFriends': 2,
+    'CreateByFriends': 3,
+    'CreatedByFollowed': 4,
+    'Reported': 5,
+    'ParentItems': 6,
+    'ParentCollections': 7,
+    })
+
+class ERatingAgency(SteamIntEnum):
+    Invalid = 0
+    ESRB = 1
+    PEGI = 2
+    BBFC = 3
+    USK = 4
+    OFLC_AU = 5
+    OFLC_NZ = 6
+    CERO = 7
+    GRAC = 8
+    GMEDIA = 9
+    DEJUS = 10
+    IMDA = 11
+    FPB = 12
+    TESRI = 13
+    RARS = 14
+    AGCOM = 15
+    IGRS = 16
+    Steam_Germany = 17
+    Steam_Australia = 18
+    CADPA = 19
+
+class ERatingDescriptorImage(SteamIntEnum):
+    Invalid = 0
+    CERO_Love = 1
+    CERO_SexualContent = 2
+    CERO_Violence = 3
+    CERO_Horror = 4
+    CERO_DrinkingSmoking = 5
+    CERO_Gambling = 6
+    CERO_Crime = 7
+    CERO_Drugs = 8
+    CERO_Language = 9
+
 class ERecordingSessionChangeNotificationType(SteamIntEnum):
     Started = 1
     Stopped = 2
@@ -2579,6 +3115,20 @@ class ERemoteClientBroadcastMsg(SteamIntEnum):
     ERemoteDeviceStreamTransportSignal = 12
     ERemoteDeviceStreamingProgress = 13
     ERemoteDeviceAuthorizationConfirmed = 14
+    ERemoteClientBroadcastMsgPairingState = 15
+    ERemoteClientBroadcastMsgPairingExclusivity = 16
+
+class ERemoteClientPairWifiAPResult(SteamIntEnum):
+    ERemoteClientPairWifiAPOK = 1
+    ERemoteClientPairWifiAPFail = 2
+    ERemoteClientPairWifiAPNetworkError = 3
+    ERemoteClientPairWifiAPUnauthorized = 4
+    ERemoteClientPairWifiAPNoDonglePresent = 5
+    ERemoteClientPairWifiAPTimeout = 6
+    ERemoteClientPairWifiAPCanceled = 7
+    ERemoteClientPairWifiAPProgress = 8
+    ERemoteClientPairWifiAPConnectFailed = 9
+    ERemoteClientPairWifiAPPINTimeout = 10
 
 class ERemoteClientService(SteamIntEnum):
     ERemoteClientServiceNone = 0
@@ -2587,6 +3137,9 @@ class ERemoteClientService(SteamIntEnum):
     ERemoteClientServiceSiteLicense = 4
     ERemoteClientServiceContentCache = 8
     ERemoteClientServiceContentServer = 16
+    ERemoteClientServiceManageDownloads = 32
+    ERemoteClientServiceRemoteInstallWithoutPin = 64
+    ERemoteClientServiceMultipleConnections = 128
 
 class ERemoteDeviceAuthorizationResult(SteamIntEnum):
     ERemoteDeviceAuthorizationSuccess = 0
@@ -2617,13 +3170,18 @@ class ERemoteDeviceStreamingResult(SteamIntEnum):
     ERemoteDeviceStreamingGameLaunchFailed = 14
     ERemoteDeviceStreamingSteamVRNotInstalled = 15
 
-class EScalingFilter(SteamIntEnum):
+class EResolutionAutomation(SteamIntEnum):
+    Manual = 0
+    PartiallyAutomated = 1
+    FullyAutomated = 2
+    MAX = 3
+
+class EScreenshotCategory(SteamIntEnum):
     Invalid = 0
-    FSR = 1
-    Nearest = 2
-    Integer = 3
-    Linear = 4
-    NIS = 5
+    Gameplay = 1
+    GameMenu = 2
+    Cinematic = 3
+    ConceptArt = 4
 
 class ESDCardFormatStage(SteamIntEnum):
     Invalid = 0
@@ -2683,13 +3241,22 @@ class ESLSHelper(SteamIntEnum):
     Journal = 3
     Gpu = 4
     SystemInfo = 5
+    Devcoredump = 6
+
+ESpeakerConfiguration = SteamIntEnum('ESpeakerConfiguration', {
+    'Other': 0,
+    'Stereo': 1,
+    '51': 2,
+    '71': 3,
+    '51_Ac3': 4,
+    })
 
 class ESplitScalingFilter(SteamIntEnum):
     Invalid = 0
     Linear = 1
     Nearest = 2
-    FSR = 3
-    NIS = 4
+    Sharp = 3
+    NIS_Deprecated = 4
 
 class ESplitScalingScaler(SteamIntEnum):
     Invalid = 0
@@ -2698,12 +3265,6 @@ class ESplitScalingScaler(SteamIntEnum):
     Fit = 3
     Fill = 4
     Stretch = 5
-
-class EStartupMovieVariant(SteamIntEnum):
-    Invalid = 0
-    Generic = 1
-    DeckBlue = 2
-    DeckOrange = 3
 
 class ESteamDatagramMsgID(SteamIntEnum):
     ESteamDatagramMsg_Invalid = 0
@@ -2847,7 +3408,21 @@ ESteamNotificationType = SteamIntEnum('ESteamNotificationType', {
     '2FAPrompt': 25,
     'MobileConfirmation': 26,
     'PartnerEvent': 27,
+    'PlaytestInvite': 28,
+    'TradeReversal': 29,
+    'ReportedContentAction': 30,
     })
+
+class ESteamOSCompatibilityCategory(SteamIntEnum):
+    Unknown = 0
+    Unsupported = 1
+    Compatible = 2
+
+class ESteamOSCompatibilityResultDisplayType(SteamIntEnum):
+    Invisible = 0
+    Informational = 1
+    Unsupported = 2
+    Compatible = 3
 
 class ESteamPipeOperationType(SteamIntEnum):
     Invalid = 0
@@ -2912,6 +3487,19 @@ class EStorageFormatStage(SteamIntEnum):
     Formatting = 5
     Finalizing = 6
 
+EStoreAppDocumentType = SteamIntEnum('EStoreAppDocumentType', {
+    'None': 0,
+    'Manual': 1,
+    'QuickRef': 2,
+    'Map': 3,
+    'GettingStarted': 4,
+    'ReadMe': 5,
+    'TechTree': 6,
+    'Keybindings': 7,
+    'Warranty': 8,
+    'MAX': 9,
+    })
+
 class EStoreAppType(SteamIntEnum):
     Game = 0
     Demo = 1
@@ -2961,7 +3549,8 @@ class EStoreDiscoveryQueueType(SteamIntEnum):
     EStoreDiscoveryQueueTypeRecommendedDemos = 12
     EStoreDiscoveryQueueTypeDLCNewReleases = 13
     EStoreDiscoveryQueueTypeDLCTopSellers = 14
-    EStoreDiscoveryQueueTypeMAX = 15
+    EStoreDiscoveryQueueTypeDLCUpcoming = 15
+    EStoreDiscoveryQueueTypeMAX = 16
 
 class EStoreItemType(SteamIntEnum):
     Invalid = -1
@@ -2972,6 +3561,7 @@ class EStoreItemType(SteamIntEnum):
     Tag = 4
     Creator = 5
     HubCategory = 6
+    SalePage = 7
 
 EStoreLinkType = SteamIntEnum('EStoreLinkType', {
     'None': 0,
@@ -2997,7 +3587,9 @@ EStoreLinkType = SteamIntEnum('EStoreLinkType', {
     'Bluesky': 20,
     'Mastodon': 21,
     'Threads': 22,
-    'MAX': 23,
+    'QQChannel': 23,
+    'RedNote': 24,
+    'MAX': 25,
     })
 
 class EStreamActivity(SteamIntEnum):
@@ -3016,7 +3608,7 @@ class EStreamAudioCodec(SteamIntEnum):
     EStreamAudioCodecAAC = 5
 
 class EStreamBitrate(SteamIntEnum):
-    EStreamBitrateAutodetect = -1
+    EStreamBitrateAutomatic = -1
     EStreamBitrateUnlimited = 0
 
 class EStreamChannel(SteamIntEnum):
@@ -3072,7 +3664,7 @@ class EStreamControlMessage(SteamIntEnum):
     EStreamControlSetCursorImage = 67
     EStreamControlDeleteCursor = 68
     EStreamControlSetTargetFramerate = 69
-    EStreamControlInputLatencyTest = 70
+    EStreamControlInputLatencyTest_OBSOLETE = 70
     EStreamControlGamepadRumble_OBSOLETE = 71
     EStreamControlOverlayEnabled = 74
     EStreamControlInputControllerAttached_OBSOLETE = 75
@@ -3133,14 +3725,17 @@ class EStreamControlMessage(SteamIntEnum):
     EStreamControlShowOnScreenKeyboard = 136
     EStreamControlControllerConfigMsg = 137
     EStreamControlControllerPersonalizationUpdate = 138
-    EStreamControlEnableNeptuneData = 139
-    EStreamControlDisableNeptuneData = 140
-    EStreamControlStartNeptuneData = 141
-    EStreamControlStopNeptuneData = 142
+    EStreamControlEnableNeptuneData_OBSOLETE = 139
+    EStreamControlDisableNeptuneData_OBSOLETE = 140
+    EStreamControlStartNeptuneData_OBSOLETE = 141
+    EStreamControlStopNeptuneData_OBSOLETE = 142
     EStreamControlPauseControllerInput = 143
     EStreamControlResumeControllerInput = 144
     EStreamControlVRConnectionReady = 145
     EStreamControlSetCursorScale = 146
+    EStreamControlCaptureFailed = 147
+    EStreamControlVideoOverflow = 148
+    EStreamControlSetSupportedColorspaces = 149
 
 class EStreamDataMessage(SteamIntEnum):
     EStreamDataPacket = 1
@@ -3198,6 +3793,16 @@ class EStreamFrameResult(SteamIntEnum):
     EStreamFrameResultDroppedLate = 6
     EStreamFrameResultDroppedReset = 7
 
+class EStreamHDRMode(SteamIntEnum):
+    EStreamHDRModeAuto = 0
+    EStreamHDRModeOn = 1
+    EStreamHDRModeOff = 2
+
+class EStreamHostDisplaySetting(SteamIntEnum):
+    EStreamHostDisplaySettingNone = 0
+    EStreamHostDisplaySettingClient = 1
+    EStreamHostDisplaySettingCustom = 2
+
 class EStreamHostPlayAudioPreference(SteamIntEnum):
     EStreamHostPlayAudioDefault = 0
     EStreamHostPlayAudioAlways = 1
@@ -3206,7 +3811,11 @@ class EStreamingDataType(SteamIntEnum):
     EStreamingAudioData = 0
     EStreamingVideoData = 1
     EStreamingMicrophoneData = 2
-    EStreamingNeptuneData = 3
+    EStreamingNeptuneData_OBSOLETE = 3
+
+class EStreamingDongleFixResult(SteamIntEnum):
+    EStreamingDongleFixResultSuccess = 1
+    EStreamingDongleFixResultFailure = 2
 
 class EStreamInterface(SteamIntEnum):
     EStreamInterfaceDefault = 0
@@ -3253,11 +3862,11 @@ class EStreamStatsMessage(SteamIntEnum):
 class EStreamTransport(SteamIntEnum):
     EStreamTransportNone = 0
     EStreamTransportUDP = 1
-    EStreamTransportUDPRelay = 2
+    EStreamTransportUDPRelay_OBSOLETE = 2
     EStreamTransportWebRTC_OBSOLETE = 3
     EStreamTransportSDR = 4
     EStreamTransportUDP_SNS = 5
-    EStreamTransportUDPRelay_SNS = 6
+    EStreamTransportUDPRelay_SNS_OBSOLETE = 6
 
 class EStreamVersion(SteamIntEnum):
     EStreamVersionNone = 0
@@ -3266,13 +3875,10 @@ class EStreamVersion(SteamIntEnum):
 class EStreamVideoCodec(SteamIntEnum):
     EStreamVideoCodecNone = 0
     EStreamVideoCodecRaw = 1
-    EStreamVideoCodecVP8 = 2
-    EStreamVideoCodecVP9 = 3
     EStreamVideoCodecH264 = 4
     EStreamVideoCodecHEVC = 5
-    EStreamVideoCodecORBX1 = 6
-    EStreamVideoCodecORBX2 = 7
     EStreamVideoCodecAV1 = 8
+    EStreamVideoCodecPyrowave = 9
 
 class ESystemAudioChannel(SteamIntEnum):
     SystemAudioChannel_Invalid = 0
@@ -3313,6 +3919,12 @@ class ESystemFanControlMode(SteamIntEnum):
     SystemFanControlMode_Invalid = 0
     SystemFanControlMode_Disabled = 1
     SystemFanControlMode_Default = 2
+
+class ESystemPowerState(SteamIntEnum):
+    Invalid = 0
+    Normal = 1
+    LowPowerDownloads = 2
+    Sleep = 3
 
 class ESystemServiceState(SteamIntEnum):
     Unavailable = 0
@@ -3388,6 +4000,42 @@ class ETrailerCategory(SteamIntEnum):
     Accolades = 5
     Interview = 6
 
+class ETritonConnectionType(SteamIntEnum):
+    Unknown = 0
+    Puck = 1
+    Machine = 2
+    USB = 3
+    BT = 4
+
+ETritonPairType = SteamIntEnum('ETritonPairType', {
+    'None': 0,
+    'Wired': 1,
+    'Wireless': 2,
+    })
+
+ETwoFactorNextStep = SteamIntEnum('ETwoFactorNextStep', {
+    'Invalid': 0,
+    'None': 1,
+    'EnterSMSCode': 2,
+    'EnterEmailCode': 3,
+    'ConfirmPhoneEmail': 4,
+    'Retry': 5,
+    'StartOver': 6,
+    'Blocked': 7,
+    })
+
+ETwoFactorStatusFieldFlag = SteamIntEnum('ETwoFactorStatusFieldFlag', {
+    'None': 0,
+    'LastUsage': 1,
+    })
+
+ETwoFactorUsageType = SteamIntEnum('ETwoFactorUsageType', {
+    'Unknown': 0,
+    'None': 1,
+    'MobileConfirmation': 2,
+    'Login': 3,
+    })
+
 class EUpdaterState(SteamIntEnum):
     Invalid = 0
     UpToDate = 2
@@ -3431,14 +4079,10 @@ class EValveIndexComponent(SteamIntEnum):
     EValveIndexComponentHMD = 1
     EValveIndexComponentLeftKnuckle = 2
     EValveIndexComponentRightKnuckle = 3
-    ETempDTst1 = 4
-    ETempDTst2 = 5
-    ETempDTst3 = 6
-
-class EVideoFormat(SteamIntEnum):
-    EVideoFormatNone = 0
-    EVideoFormatYV12 = 1
-    EVideoFormatAccel = 2
+    EValveIndexComponentSteamFrameHMD = 4
+    EValveIndexComponentSteamFrameLeftController = 5
+    EValveIndexComponentSteamFrameRightController = 6
+    EValveIndexComponentSteamFrameWirelessAdapter = 7
 
 class EVRLinkCaps(SteamIntEnum):
     EVRLinkCapsUnknown = 0
@@ -3457,6 +4101,15 @@ class EWindowsUpdateInstallationImpact(SteamIntEnum):
     Minor = 1
     ExclusiveHandling = 2
 
+class EWindowsUpdateOperationResult(SteamIntEnum):
+    Unknown = -1
+    NotStarted = 0
+    InProgress = 1
+    Succeeded = 2
+    SucceededWithErrors = 3
+    Failed = 4
+    Aborted = 5
+
 class EWindowsUpdateRebootBehavior(SteamIntEnum):
     Unknown = -1
     NeverNeedsReboot = 0
@@ -3470,16 +4123,20 @@ class PartnerEventNotificationType(SteamIntEnum):
     EEventPartnerMaxType = 3
 
 __all__ = [
+    'EAccessibilityContrastMode',
+    'EAchievementProgressType',
     'EACState',
+    'EAgencyRating',
     'EAgreementType',
-    'EAppAntiCheatType',
     'EAppCloudStatus',
     'EAppContentDetectionType',
     'EAppControllerSupportLevel',
-    'EAppGameEngineType',
     'EAppGamepadGyroTrackpadSupportLevel',
     'EAppHDRSupport',
+    'EAppRatingSource',
     'EAppReportType',
+    'EAppTestType',
+    'EAssetPropertyType',
     'EAsyncGameSessionUserState',
     'EAsyncGameSessionUserVisibility',
     'EAudioFormat',
@@ -3492,6 +4149,7 @@ __all__ = [
     'EAuthTokenState',
     'EBanContentCheckResult',
     'EBatteryState',
+    'EBluetoothAudioPreference',
     'EBluetoothDeviceType',
     'EBroadcastChatPermission',
     'EBroadcastEncoderSetting',
@@ -3500,14 +4158,19 @@ __all__ = [
     'EBroadcastWatchLocation',
     'EBrowserFeatureStatus',
     'EBrowserGPUStatus',
+    'ECaptureFailedReason',
     'EChatRoomGroupRank',
     'EChatRoomJoinState',
     'EChatRoomMemberStateChange',
     'EChatRoomMessageReactionType',
+    'EChatRoomNotice',
     'EChatRoomNotificationLevel',
     'EChatRoomServerMessage',
+    'EChatSessionNotice',
     'EChildProcessQueryCommand',
     'EChildProcessQueryExitCode',
+    'EClanImageFileType',
+    'EClanImageGroup',
     'EClientExecutionSite',
     'EClientNotificationType',
     'EClientSettingStore',
@@ -3520,6 +4183,8 @@ __all__ = [
     'ECodecUsagePlatform',
     'ECodecUsageReason',
     'EColorGamutLabelSet',
+    'ECommentDeleteReason',
+    'ECommentReportAction',
     'ECommentThreadType',
     'ECommunityItemClass',
     'ECompromiseDetectionType',
@@ -3527,10 +4192,22 @@ __all__ = [
     'EContentDeltaChunkDataLocation',
     'EContentDescriptorID',
     'EContentHubDiscountFilterType',
+    'EContentModerationSanction',
+    'EContentModeratorLevel',
+    'EContentReportReason',
+    'EContentReportResolution',
+    'EContentReportSubjectAction',
+    'EContentReportSubjectType',
+    'EControlledLegalCategoryStatus',
     'EControllerElementType',
     'ECPUGovernor',
     'EDiskSpaceType',
+    'EDisplayManagerRGBRange',
+    'EDisplayPowerState',
     'EDisplayStatus',
+    'EDisplayStyle',
+    'EDLCHighlightReason',
+    'EEnhancedMarketAppearanceStatus',
     'EExportCodec',
     'EExternalSaleEventType',
     'EFamilyGroupChangeLogType',
@@ -3538,6 +4215,8 @@ __all__ = [
     'EFamilyGroupsTwoFactorMethod',
     'EForumType',
     'EFrameAccumulatedStat',
+    'EFrameRateReportEnabled',
+    'EGameFrameRateReportingPreference',
     'EGameRecordingErrorType',
     'EGameRecordingType',
     'EGamescopeBlurMode',
@@ -3551,13 +4230,18 @@ __all__ = [
     'EGRAudio',
     'EGRExportLimitType',
     'EGRMode',
+    'EHardwareCompatibilityFeedbackDetails',
+    'EHardwareUpdateDeviceType',
+    'EHardwareUpdatePriority',
     'EHDRToneMapOperator',
     'EHDRVisualization',
     'EHIDDeviceDisconnectMethod',
     'EHIDDeviceLocation',
     'EInputMode',
+    'EInteractiveElement',
     'EJSRegisterMethodType',
     'EKeyEscrowUsage',
+    'ELEDManagerMode',
     'ELobbyStatus',
     'ELogFileType',
     'EMarketingMessageAssociationType',
@@ -3579,6 +4263,8 @@ __all__ = [
     'EPartnerLinkTrackingBackfillSource',
     'EPhaseResultType',
     'EPlaytestStatus',
+    'EPressOutletAction',
+    'EPressOutletMemberPendingState',
     'EProfileCustomizationStyle',
     'EProfileCustomizationType',
     'EProtoClanEventType',
@@ -3589,20 +4275,27 @@ __all__ = [
     'EPublishedFileRevision',
     'EPublishedFileStorageSystem',
     'EPurchaseRequestAction',
+    'EQueryCache',
+    'EQueryFilesSearchTextTarget',
+    'EQueryFilesSpecialFilter',
+    'ERatingAgency',
+    'ERatingDescriptorImage',
     'ERecordingSessionChangeNotificationType',
     'ERemoteClientBroadcastMsg',
+    'ERemoteClientPairWifiAPResult',
     'ERemoteClientService',
     'ERemoteDeviceAuthorizationResult',
     'ERemoteDeviceStreamingResult',
-    'EScalingFilter',
+    'EResolutionAutomation',
+    'EScreenshotCategory',
     'ESDCardFormatStage',
     'ESessionPersistence',
     'ESettingProfileMode',
     'ESharedLibraryExcludeReason',
     'ESLSHelper',
+    'ESpeakerConfiguration',
     'ESplitScalingFilter',
     'ESplitScalingScaler',
-    'EStartupMovieVariant',
     'ESteamDatagramMsgID',
     'ESteamDeckCompatibilityCategory',
     'ESteamDeckCompatibilityFeedback',
@@ -3612,6 +4305,8 @@ __all__ = [
     'ESteamNetworkingSocketsCipher',
     'ESteamNetworkingUDPMsgID',
     'ESteamNotificationType',
+    'ESteamOSCompatibilityCategory',
+    'ESteamOSCompatibilityResultDisplayType',
     'ESteamPipeOperationType',
     'ESteamPipeWorkType',
     'ESteamReviewScore',
@@ -3620,6 +4315,7 @@ __all__ = [
     'EStorageBlockFileSystemType',
     'EStorageDriveMediaType',
     'EStorageFormatStage',
+    'EStoreAppDocumentType',
     'EStoreAppType',
     'EStoreBrowseFilterFailure',
     'EStoreCategoryType',
@@ -3639,8 +4335,11 @@ __all__ = [
     'EStreamFrameEvent',
     'EStreamFramerateLimiter',
     'EStreamFrameResult',
+    'EStreamHDRMode',
+    'EStreamHostDisplaySetting',
     'EStreamHostPlayAudioPreference',
     'EStreamingDataType',
+    'EStreamingDongleFixResult',
     'EStreamInterface',
     'EStreamMouseButton',
     'EStreamMouseWheelDirection',
@@ -3656,6 +4355,7 @@ __all__ = [
     'ESystemAudioPortType',
     'ESystemDisplayCompatibilityMode',
     'ESystemFanControlMode',
+    'ESystemPowerState',
     'ESystemServiceState',
     'ESystemUpdateNotificationType',
     'ETextFilterSetting',
@@ -3666,15 +4366,20 @@ __all__ = [
     'ETokenRenewalType',
     'ETouchGesture',
     'ETrailerCategory',
+    'ETritonConnectionType',
+    'ETritonPairType',
+    'ETwoFactorNextStep',
+    'ETwoFactorStatusFieldFlag',
+    'ETwoFactorUsageType',
     'EUpdaterState',
     'EUpdaterType',
     'EUserReviewScore',
     'EUserReviewScorePreference',
     'EValveIndexComponent',
-    'EVideoFormat',
     'EVRLinkCaps',
     'EWindowStackingOrder',
     'EWindowsUpdateInstallationImpact',
+    'EWindowsUpdateOperationResult',
     'EWindowsUpdateRebootBehavior',
     'PartnerEventNotificationType',
     ]

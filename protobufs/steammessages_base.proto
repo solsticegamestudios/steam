@@ -2,16 +2,10 @@ syntax = "proto2";
 import "google/protobuf/descriptor.proto";
 
 option optimize_for = SPEED;
-option py_generic_services = true;
-option (force_php_generation) = true;
 
 extend .google.protobuf.MessageOptions {
 	optional int32 msgpool_soft_limit = 50000 [default = 32];
 	optional int32 msgpool_hard_limit = 50001 [default = 384];
-}
-
-extend .google.protobuf.FileOptions {
-	optional bool force_php_generation = 50000 [default = false];
 }
 
 extend .google.protobuf.FieldOptions {
@@ -66,6 +60,7 @@ enum EProtoClanEventType {
 	k_EClanSeasonUpdate = 33;
 	k_EClanCrosspostEvent = 34;
 	k_EClanInGameEventGeneral = 35;
+	k_EClanCreatorHome = 36;
 }
 
 enum PartnerEventNotificationType {
@@ -114,7 +109,6 @@ message CMsgProtoBufHeader {
 	optional uint64 messageid = 18 [default = 18446744073709551615];
 	optional uint32 publisher_group_id = 19;
 	optional uint32 sysid = 20;
-	optional uint64 trace_tag = 21;
 	optional uint32 webapi_key_id = 25;
 	optional bool is_from_external_source = 26;
 	repeated uint32 forward_to_sysid = 27;
@@ -131,6 +125,16 @@ message CMsgProtoBufHeader {
 	optional string webui_auth_key = 40;
 	repeated int32 exclude_client_sessionids = 41;
 	optional fixed64 admin_request_spoofing_steamid = 43;
+	optional bool is_valveds = 44;
+	optional fixed64 trace_tag = 45;
+	optional uint32 wg_msg_trace_flags = 46;
+	optional uint32 wg_msg_trace_instance = 47;
+	optional uint32 wg_msg_trace_gid = 48;
+	optional string wg_msg_trace_token = 49;
+	optional fixed64 wg_msg_trace_steamid = 50;
+	optional string wg_msg_trace_status = 51;
+	optional uint32 trace_flags = 52;
+	optional string browserapi_site = 53;
 
 	oneof ip_addr {
 		uint32 ip = 15;
@@ -189,6 +193,7 @@ message CCDDBAppDetailCommon {
 	optional bool has_adult_content_sex = 15;
 	optional bool has_adult_content_violence = 16;
 	repeated uint32 content_descriptorids = 17;
+	repeated uint32 content_descriptorids_including_dlc = 18;
 }
 
 message CMsgAppRights {
@@ -212,7 +217,6 @@ message CMsgAppRights {
 }
 
 message CCuratorPreferences {
-	optional uint32 supported_languages = 1;
 	optional bool platform_windows = 2;
 	optional bool platform_mac = 3;
 	optional bool platform_linux = 4;
@@ -305,6 +309,7 @@ message CClanEventData {
 	optional uint32 build_id = 29;
 	optional string build_branch = 30;
 	optional bool unlisted = 31;
+	optional uint32 rtime_created = 32;
 }
 
 message CBilling_Address {
@@ -331,6 +336,13 @@ message CPackageReservationStatus {
 	optional uint32 time_reserved = 8;
 	optional uint32 rtime_estimated_notification = 9;
 	optional string notificaton_token = 10;
+	optional int32 queue_head_position_at_reservation = 11;
+	optional int32 queue_head_position_now = 12;
+	optional bool position_is_waitlist = 13;
+	optional string user_waitlist_token = 14;
+	optional bool queue_in_waitlist = 15;
+	optional string queue_waitlist_token = 16;
+	optional uint32 collection_time_active = 17;
 }
 
 message CMsgKeyValuePair {
@@ -349,4 +361,42 @@ message UserContentDescriptorPreferences {
 	}
 
 	repeated .UserContentDescriptorPreferences.ContentDescriptor content_descriptors_to_exclude = 1;
+}
+
+message UserSystemInformation {
+	optional string manufacturer = 1;
+	optional string model = 2;
+	optional string dx_video_card = 3;
+	optional int32 dx_vendorid = 4;
+	optional int32 dx_deviceid = 5;
+	optional uint32 num_gpu = 6;
+	optional uint64 system_ram = 7;
+	optional string os = 8;
+	optional string cpu_vendor = 9;
+	optional string cpu_name = 10;
+	optional uint32 gaming_device_type = 11;
+	optional string dx_driver_version = 12;
+	optional string adapter_description = 14;
+	optional string driver_version = 15;
+	optional string driver_date = 16;
+	optional uint32 vram_size = 17;
+	optional uint32 screen_width = 18;
+	optional uint32 screen_height = 19;
+	optional bool precise_frame_rate = 20;
+	optional uint32 screen_refresh_rate = 21;
+}
+
+message GamePerformanceSettings {
+	enum EGamePerformanceSetting {
+		k_EGamePerformanceSetting_NotSet = 0;
+		k_EGamePerformanceSetting_Low = 1;
+		k_EGamePerformanceSetting_Medium = 2;
+		k_EGamePerformanceSetting_High = 3;
+		k_EGamePerformanceSetting_Ultra = 4;
+		k_EGamePerformanceSetting_Custom = 5;
+	}
+
+	optional .GamePerformanceSettings.EGamePerformanceSetting setting = 1 [default = k_EGamePerformanceSetting_NotSet];
+	optional uint32 game_resolution_width = 2;
+	optional uint32 game_resolution_height = 3;
 }

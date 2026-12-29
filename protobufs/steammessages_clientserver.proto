@@ -29,6 +29,7 @@ message CMsgClientP2PConnectionInfo {
 	optional bytes candidate = 4;
 	optional fixed64 legacy_connection_id_src = 5;
 	optional bytes rendezvous = 6;
+	optional uint32 app_id_secondary = 7;
 }
 
 message CMsgClientP2PConnectionFailInfo {
@@ -103,7 +104,7 @@ message CMsgClientGamesPlayed {
 		optional string vr_hmd_model = 14;
 		optional uint32 launch_option_type = 15 [default = 0];
 		optional int32 primary_controller_type = 16 [default = -1];
-		optional string primary_steam_controller_serial = 17;
+		optional string primary_steam_controller_serial = 17 [default = ""];
 		optional uint32 total_steam_controller_count = 18 [default = 0];
 		optional uint32 total_non_steam_controller_count = 19 [default = 0];
 		optional uint64 controller_workshop_file_id = 20 [default = 0];
@@ -157,6 +158,11 @@ message CMsgClientAuthListAck {
 	repeated uint32 ticket_crc = 1;
 	repeated uint32 app_ids = 2;
 	optional uint32 message_sequence = 3;
+}
+
+message CMsgGameServerPolicyUpdate {
+	optional uint32 app_id = 1;
+	optional uint32 app_id_aux = 2;
 }
 
 message CMsgClientLicenseList {

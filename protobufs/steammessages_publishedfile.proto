@@ -2,6 +2,7 @@ syntax = "proto2";
 import "steammessages_base.proto";
 import "steammessages_unified_base.proto";
 import "enums_productinfo.proto";
+import "enums.proto";
 
 option py_generic_services = true;
 
@@ -22,6 +23,23 @@ enum EPublishedFileForSaleStatus {
 	k_PFFSS_RejectedForSale = 3;
 	k_PFFSS_NoLongerForSale = 4;
 	k_PFFSS_TentativeApproval = 5;
+}
+
+enum EQueryFilesSpecialFilter {
+	k_EQueryFilesSpecialFilter_None = 0;
+	k_EQueryFilesSpecialFilter_AcceptedForUse = 1;
+	k_EQueryFilesSpecialFilter_FavoritedByFriends = 2;
+	k_EQueryFilesSpecialFilter_CreateByFriends = 3;
+	k_EQueryFilesSpecialFilter_CreatedByFollowed = 4;
+	k_EQueryFilesSpecialFilter_Reported = 5;
+	k_EQueryFilesSpecialFilter_ParentItems = 6;
+	k_EQueryFilesSpecialFilter_ParentCollections = 7;
+}
+
+enum EQueryFilesSearchTextTarget {
+	k_EQueryFilesSearchTextTarget_AllText = 0;
+	k_EQueryFilesSearchTextTarget_Title = 1;
+	k_EQueryFilesSearchTextTarget_Description = 2;
 }
 
 message CPublishedFile_Vote_Request {
@@ -96,6 +114,7 @@ message CPublishedFile_Publish_Request {
 	optional string collection_type = 14;
 	optional string game_type = 15;
 	optional string url = 16;
+	optional int32 language = 17;
 }
 
 message CPublishedFile_Publish_Response {
@@ -275,6 +294,8 @@ message CPublishedFile_GetItemInfo_Request {
 	optional uint32 appid = 1;
 	optional uint32 last_time_updated = 2;
 	repeated .CPublishedFile_GetItemInfo_Request.WorkshopItem workshop_items = 3;
+	optional .EPublishedFileRevision desired_revision = 4 [default = k_EPublishedFileRevision_Default];
+	optional bool full_reconcile = 5;
 }
 
 message CPublishedFile_GetItemInfo_Response {
@@ -290,6 +311,7 @@ message CPublishedFile_GetItemInfo_Response {
 	optional uint32 update_time = 1;
 	repeated .CPublishedFile_GetItemInfo_Response.WorkshopItemInfo workshop_items = 2;
 	repeated fixed64 private_items = 3;
+	repeated fixed64 banned_items = 4;
 }
 
 message CPublishedFile_GetUserFiles_Request {
@@ -300,6 +322,11 @@ message CPublishedFile_GetUserFiles_Request {
 
 	message TagGroup {
 		repeated string tags = 1;
+	}
+
+	message DateRange {
+		optional uint32 timestamp_start = 1;
+		optional uint32 timestamp_end = 2;
 	}
 
 	optional fixed64 steamid = 1;
@@ -319,8 +346,11 @@ message CPublishedFile_GetUserFiles_Request {
 	optional uint32 cache_max_age_seconds = 27 [default = 0];
 	optional int32 language = 29 [default = 0];
 	repeated .CPublishedFile_GetUserFiles_Request.TagGroup taggroups = 34;
+	optional .CPublishedFile_GetUserFiles_Request.DateRange date_range_created = 39;
+	optional .CPublishedFile_GetUserFiles_Request.DateRange date_range_updated = 40;
 	repeated .EContentDescriptorID excluded_content_descriptors = 37;
 	optional bool admin_query = 38;
+	repeated .EContentDescriptorID excluded_apps_with_content_descriptors = 41;
 	optional bool totalonly = 17;
 	optional bool ids_only = 18;
 	optional bool return_vote_data = 19 [default = true];
@@ -380,9 +410,11 @@ message CPublishedFile_Update_Request {
 	optional string filename = 7;
 	optional string preview_filename = 8;
 	optional bool spoiler_tag = 10;
+	optional string collectiontype = 14;
 	optional uint32 image_width = 15;
 	optional uint32 image_height = 16;
 	optional int32 language = 17;
+	optional bool update_tags = 18;
 }
 
 message CPublishedFile_Update_Response {
@@ -409,6 +441,7 @@ message CPublishedFile_GetChangeHistoryEntry_Response {
 	optional string snapshot_game_branch_min = 4;
 	optional string snapshot_game_branch_max = 5;
 	optional fixed64 manifest_id = 6;
+	optional uint32 accountid = 7;
 }
 
 message CPublishedFile_GetChangeHistory_Request {
@@ -428,6 +461,7 @@ message CPublishedFile_GetChangeHistory_Response {
 		optional string snapshot_game_branch_min = 5;
 		optional string snapshot_game_branch_max = 6;
 		optional fixed64 manifest_id = 7;
+		optional uint32 accountid = 8;
 	}
 
 	repeated .CPublishedFile_GetChangeHistory_Response.ChangeLog changes = 1;
@@ -486,6 +520,10 @@ message CPublishedFile_QueryFiles_Request {
 	optional .CPublishedFile_QueryFiles_Request.DateRange date_range_updated = 45;
 	repeated .EContentDescriptorID excluded_content_descriptors = 46;
 	optional bool admin_query = 47;
+	optional .EQueryFilesSpecialFilter special_filter = 48 [default = k_EQueryFilesSpecialFilter_None];
+	repeated uint32 appids_required_for_use = 49;
+	repeated uint32 excluded_appids_required_for_use = 51;
+	optional .EQueryFilesSearchTextTarget search_text_target = 50 [default = k_EQueryFilesSearchTextTarget_AllText];
 	optional bool totalonly = 16;
 	optional bool ids_only = 35;
 	optional bool return_vote_data = 17;
@@ -641,6 +679,7 @@ message CPublishedFile_GetUserVoteSummary_Response {
 		optional bool vote_for = 2;
 		optional bool vote_against = 3;
 		optional bool reported = 4;
+		optional bool vote_later = 5;
 	}
 
 	repeated .CPublishedFile_GetUserVoteSummary_Response.VoteSummary summaries = 1;
@@ -651,6 +690,7 @@ message CPublishedFile_GetItemChanges_Request {
 	optional uint32 last_time_updated = 2;
 	optional uint32 num_items_max = 3;
 	optional .EPublishedFileRevision desired_revision = 4 [default = k_EPublishedFileRevision_Default];
+	optional bool include_legacy_items = 5;
 }
 
 message CPublishedFile_GetItemChanges_Response {
@@ -659,10 +699,12 @@ message CPublishedFile_GetItemChanges_Response {
 		optional uint32 time_updated = 2;
 		optional fixed64 manifest_id = 3;
 		repeated .PublishedFileAuthorSnapshot author_snapshots = 4;
+		optional uint32 flags = 5;
 	}
 
 	optional uint32 update_time = 1;
 	repeated .CPublishedFile_GetItemChanges_Response.WorkshopItemInfo workshop_items = 2;
+	repeated fixed64 banned_items = 3;
 }
 
 message CPublishedFile_GetContentDescriptors_Request {
@@ -688,6 +730,32 @@ message CPublishedFile_UpdateContentDescriptors_Request {
 
 message CPublishedFile_UpdateContentDescriptors_Response {
 	optional uint32 timestamp_updated = 1;
+}
+
+message CPublishedFile_SanctionPublishedFile_Request {
+	message Sanction {
+		optional .EContentModerationSanction sanction = 1 [default = k_EContentModerationSanction_Invalid];
+		optional int32 days = 2;
+		optional .EContentModeratorLevel escalate_to = 3 [default = k_EContentModeratorLevel_Any];
+	}
+
+	optional fixed64 publishedfileid = 1;
+	optional .EContentReportReason reason = 2 [default = k_EContentReportReason_Invalid];
+	optional string note = 3;
+	optional .EResolutionAutomation resolved_by_automation = 4 [default = k_EResolutionAutomation_Manual];
+	repeated .CPublishedFile_SanctionPublishedFile_Request.Sanction sanctions = 5;
+}
+
+message CPublishedFile_SanctionPublishedFile_Response {
+	optional bool force_unbanned = 1;
+}
+
+message CPublishedFile_AcquitPublishedFile_Request {
+	optional fixed64 publishedfileid = 1;
+	optional .EResolutionAutomation resolved_by_automation = 2 [default = k_EResolutionAutomation_Manual];
+}
+
+message CPublishedFile_AcquitPublishedFile_Response {
 }
 
 message CPublishedFile_FileSubscribed_Notification {
@@ -754,6 +822,8 @@ service PublishedFile {
 	rpc GetItemChanges (.CPublishedFile_GetItemChanges_Request) returns (.CPublishedFile_GetItemChanges_Response);
 	rpc GetContentDescriptors (.CPublishedFile_GetContentDescriptors_Request) returns (.CPublishedFile_GetContentDescriptors_Response);
 	rpc UpdateContentDescriptors (.CPublishedFile_UpdateContentDescriptors_Request) returns (.CPublishedFile_UpdateContentDescriptors_Response);
+	rpc SanctionPublishedFile (.CPublishedFile_SanctionPublishedFile_Request) returns (.CPublishedFile_SanctionPublishedFile_Response);
+	rpc AcquitPublishedFile (.CPublishedFile_AcquitPublishedFile_Request) returns (.CPublishedFile_AcquitPublishedFile_Response);
 }
 
 service PublishedFileClient {
