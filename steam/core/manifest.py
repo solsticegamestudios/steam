@@ -1,4 +1,5 @@
 from base64 import b64decode
+from binascii import crc32
 from io import BytesIO
 from zipfile import ZipFile, ZIP_DEFLATED, BadZipFile
 from struct import pack
@@ -320,6 +321,14 @@ class DepotManifest:
         part = self.payload.SerializeToString()
         data.write(pack('<II', DepotManifest.PROTOBUF_PAYLOAD_MAGIC, len(part)))
         data.write(part)
+
+        # The checksum includes the payload's length
+        checksum = crc32(pack('<I', len(part)) + part)
+
+        if self.filenames_encrypted:
+            self.metadata.crc_encrypted = checksum
+        else:
+            self.metadata.crc_clear = checksum
 
         part = self.metadata.SerializeToString()
         data.write(pack('<II', DepotManifest.PROTOBUF_METADATA_MAGIC, len(part)))

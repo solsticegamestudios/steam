@@ -1,6 +1,9 @@
 import unittest
-from struct import pack
+from base64 import b64encode
+from binascii import crc32
+from struct import pack, unpack_from
 
+from steam.core.crypto import symmetric_encrypt
 from steam.core.manifest import DepotManifest
 
 FILES = [
@@ -66,6 +69,24 @@ class TCDepotManifest(unittest.TestCase):
 
         with self.assertRaisesRegex(Exception, "Expecting end of manifest"):
             DepotManifest(v4_manifest(end_magic=0))
+
+    def test_decrypt_filenames(self):
+        key = b'K'*32
+        manifest = DepotManifest()
+        manifest.metadata.filenames_encrypted = True
+        manifest.payload.mappings.add(filename=b64encode(symmetric_encrypt(b'bin\\link\x00', key)),
+                                      linktarget=b64encode(symmetric_encrypt(b'target\x00', key)))
+
+        manifest.decrypt_filenames(key)
+        data = manifest.serialize(compress=False)
+        saved = DepotManifest(data)
+
+        self.assertFalse(saved.filenames_encrypted)
+        self.assertEqual(saved.payload.mappings[0].filename, 'bin\\link')
+        self.assertEqual(saved.payload.mappings[0].linktarget, 'target')
+
+        payload_length = unpack_from('<I', data, 4)[0]
+        self.assertEqual(saved.metadata.crc_clear, crc32(data[4:8 + payload_length]))
 
     def test_iter_files(self):
         manifest = DepotManifest()
