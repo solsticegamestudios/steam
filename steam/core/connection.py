@@ -3,11 +3,11 @@ import logging
 
 import gevent
 from gevent import socket
+from gevent import ssl
 from gevent import queue
 from gevent import event
 from gevent.select import select as gselect
 
-import ssl
 import certifi
 
 from wsproto import WSConnection, events as wsevents
@@ -52,7 +52,12 @@ class Connection:
         self._writer = gevent.spawn(self._writer_loop)
 
         # how this gets set is implementation dependent
-        self.event_connected.wait(timeout=10)
+        gevent.wait([self.event_connected, self._reader], timeout=10, count=1)
+
+        if not self.event_connected.is_set():
+            self._cleanup()
+            return False
+
         return True
 
     def disconnect(self):
@@ -60,6 +65,11 @@ class Connection:
             return
         self.event_connected.clear()
 
+        self._cleanup()
+
+        logger.debug("Disconnected.")
+
+    def _cleanup(self):
         self.server_addr = None
 
         if self._reader:
@@ -75,8 +85,6 @@ class Connection:
         self.recv_queue.put(StopIteration)
 
         self.socket.close()
-
-        logger.debug("Disconnected.")
 
     def __iter__(self):
         return self.recv_queue
@@ -173,44 +181,41 @@ class WebsocketConnection(Connection):
 
     def __init__(self):
         super(WebsocketConnection, self).__init__()
-        self.ws = WSConnection(ConnectionType.CLIENT)
-        self.ssl_ctx = ssl.create_default_context(cafile=certifi.where())
+        # Don't use create_default_context, otherwise connecting freezes the whole program
+        self.ssl_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        self.ssl_ctx.load_verify_locations(certifi.where())
         self.event_wsdisconnected = event.Event()
         self._readbuf = b''
 
     def _new_socket(self):
-        self.raw_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        # WSConnection can't be reused after it closes
+        self.ws = WSConnection(ConnectionType.CLIENT)
+        self.event_wsdisconnected.clear()
 
     def _connect(self, server_addr):
+        # tcp socket
+        raw_socket = socket.create_connection(server_addr, timeout=5)
+        self.socket = self.ssl_ctx.wrap_socket(raw_socket, server_hostname=server_addr[0])
+        # websocket
+        ws_host = ':'.join(map(str,server_addr))
+        ws_send = self.ws.send(wsevents.Request(host=ws_host, target="/cmsocket/"))
+        self.socket.sendall(ws_send)
+        self.socket.settimeout(None)
 
-        host, port = server_addr
-        
-        for res in socket.getaddrinfo(host, port, 0, socket.SOCK_STREAM):
-            try:
-                # tcp socket
-                _, _, _, _, sa = res
-                self.raw_socket.connect(sa)
-                self.socket = self.ssl_ctx.wrap_socket(self.raw_socket, server_hostname=host)
-                # websocket
-                ws_host = ':'.join(map(str,server_addr))
-                ws_send = self.ws.send(wsevents.Request(host=ws_host, target="/cmsocket/"))
-                self.socket.sendall(ws_send)
-                return
-            except OSError:
-                if self.socket is not None:
-                    self.socket.close()
-    
+    def put_message(self, message):
+        logger.debug("sending message of length {}".format(len(message)))
+        self.send_queue.put(wsevents.Message(data=message))
+
     def _writer_loop(self):
         while True:
-            message = self.send_queue.get()
+            event = self.send_queue.get()
             try:
-                logger.debug("sending message of length {}".format(len(message)))
-                self.socket.sendall(self.ws.send(wsevents.Message(data=message)))
+                self.socket.sendall(self.ws.send(event))
             except:
                 logger.debug("Connection error (writer).")
                 self.disconnect()
                 return
-    
+
     def _reader_loop(self):
         while True:
             rlist, _, _ = gselect([self.socket], [], [])
@@ -224,11 +229,8 @@ class WebsocketConnection(Connection):
 
                 if not data:
                     logger.debug("Connection error (reader).")
-                    # A receive of zero bytes indicates the TCP socket has been closed. We
-                    # need to pass None to wsproto to update its internal state.
-                    logger.debug("Received 0 bytes (connection closed)")
-                    self.ws.receive_data(None)
-                    # now disconnect
+                    # Make sure disconnect() doesn't wait for a closing response, the server's already gone
+                    self.event_wsdisconnected.set()
                     self.disconnect()
                     return
                 
@@ -243,6 +245,8 @@ class WebsocketConnection(Connection):
                 self.event_connected.set()
             elif isinstance(event, wsevents.RejectConnection):
                 logger.debug("WebSocket connection was rejected. That's probably not good.")
+            elif isinstance(event, wsevents.RejectData):
+                logger.debug("Received rejection data: {}".format(repr(event.data)))
             elif isinstance(event, wsevents.TextMessage):
                logger.debug("Received websocket text message of length: {}".format(len(event.data)))
             elif isinstance(event, wsevents.BytesMessage):
@@ -252,6 +256,9 @@ class WebsocketConnection(Connection):
                     self.recv_queue.put(self._readbuf)
                     self._readbuf = b''
                     
+            elif isinstance(event, wsevents.Ping):
+                logger.debug("Received ping: {}".format(repr(event.payload)))
+                self.send_queue.put(event.response())
             elif isinstance(event, wsevents.Pong):
                 logger.debug("Received pong: {}".format(repr(event.payload)))
             elif isinstance(event, wsevents.CloseConnection):
@@ -259,21 +266,18 @@ class WebsocketConnection(Connection):
                     event.code, event.reason
                 ))
                 if self.ws.state == ConnectionState.REMOTE_CLOSING:
-                    self.socket.send(self.ws.send(event.response()))
+                    self.send_queue.put(event.response())
                 self.event_wsdisconnected.set()
             else:
                 raise TypeError("Do not know how to handle event: {}".format((event)))
 
     def disconnect(self):
-        self.event_wsdisconnected.clear()
-        
         # WebSocket closing handshake
-        if self.ws.state == ConnectionState.OPEN:
+        if self.event_connected.is_set() and not self.event_wsdisconnected.is_set():
             logger.debug("Disconnect called. Sending CloseConnection message.")
-            self.socket.sendall(self.ws.send(wsevents.CloseConnection(code=1000, reason="sample reason")))
-            self.socket.shutdown(socket.SHUT_WR)
+            self.send_queue.put(wsevents.CloseConnection(code=1000))
             # wait for notification from _reader_loop that the closing response was received
-            self.event_wsdisconnected.wait()
+            self.event_wsdisconnected.wait(timeout=5)
 
         super(WebsocketConnection, self).disconnect()
 

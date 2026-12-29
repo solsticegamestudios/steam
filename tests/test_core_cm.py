@@ -33,8 +33,6 @@ class CMClient_Scenarios(unittest.TestCase):
         self.s_dec_hmac = patcher.start()
         self.s_dec_hmac.side_effect = lambda c, k, mac: c
 
-        # TODO: Tests for WebsocketConnection
-
         # mock out TCPConnection
         patcher = patch('steam.core.cm.TCPConnection', autospec=True)
         self.addCleanup(patcher.stop)
