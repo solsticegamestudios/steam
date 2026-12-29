@@ -5,7 +5,7 @@ vdf @ git+https://github.com/solsticegamestudios/vdf.git@v4.0
 
 # steam[client]
 gevent>=22.10
-protobuf~=5.29.3
+protobuf>=5.29.3,<9 # See https://protobuf.dev/support/cross-version-runtime-guarantee/#python
 gevent-eventemitter~=2.1
-wsproto~=1.2.0
-zstandard~=0.23.0
+wsproto~=1.2
+zstandard>=0.23.0

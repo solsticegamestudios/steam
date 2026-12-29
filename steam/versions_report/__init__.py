@@ -9,9 +9,7 @@ def versions_report():
     # dependecy versions
     print("\nDependencies:")
 
-    import pkg_resources
-
-    installed_pkgs = {pkg.project_name.lower(): pkg.version for pkg in pkg_resources.working_set}
+    from importlib.metadata import PackageNotFoundError, version
 
     for dep in [
                 "vdf",
@@ -21,10 +19,15 @@ def versions_report():
                 "gevent",
                 "gevent-eventemitter",
                 "pycryptodomex",
-                "enum34",
-                "win-inet-pton",
+                "wsproto",
+                "zstandard",
                 ]:
-        print("{:>20}: {}".format(dep, installed_pkgs.get(dep.lower(), "Not Installed")))
+        try:
+            dep_version = version(dep)
+        except PackageNotFoundError:
+            dep_version = "Not Installed"
+
+        print(f"{dep:>20}: {dep_version}")
 
     # python runtime
     print("\nPython runtime:")

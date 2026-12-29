@@ -1,4 +1,4 @@
-"""
+r"""
 The :class:`.CDNClient` class provides a simple API for downloading Steam content from SteamPipe
 
 Initializing :class:`.CDNClient` requires a logged in :class:`.SteamClient` instance

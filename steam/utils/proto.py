@@ -32,6 +32,13 @@ def clear_proto_bit(emsg):
     """
     return int(emsg) & ~protobuf_mask
 
+def _is_repeated(desc):
+    # Protobuf 5 doesn't have is_repeated and Protobuf 7 doesn't have label
+    if hasattr(desc, 'is_repeated'):
+        return desc.is_repeated
+
+    return desc.label == desc.LABEL_REPEATED
+
 def proto_to_dict(message):
     """Converts protobuf message instance to dict
 
@@ -47,12 +54,12 @@ def proto_to_dict(message):
 
     for desc, field in message.ListFields():
         if desc.type == desc.TYPE_MESSAGE:
-            if desc.label == desc.LABEL_REPEATED:
+            if _is_repeated(desc):
                 data[desc.name] = list(map(proto_to_dict, field))
             else:
                 data[desc.name] = proto_to_dict(field)
         else:
-            data[desc.name] = list(field) if desc.label == desc.LABEL_REPEATED else field
+            data[desc.name] = list(field) if _is_repeated(desc) else field
 
     return data
 
@@ -79,7 +86,7 @@ def proto_fill_from_dict(message, data, clear=True):
         desc = field_descs[key]
 
         if desc.type == desc.TYPE_MESSAGE:
-            if desc.label == desc.LABEL_REPEATED:
+            if _is_repeated(desc):
                 if not isinstance(val, _list_types):
                     raise TypeError(f"Expected {repr(key)} to be of type list, got {type(val)}")
 
