@@ -3,6 +3,8 @@ from types import SimpleNamespace
 from unittest import mock
 
 from steam.client.cdn import CDNClient
+from steam.enums import EResult
+from steam.exceptions import ManifestError, SteamError
 from steam.steamid import SteamID
 
 
@@ -29,3 +31,24 @@ class CDNClientTest(unittest.TestCase):
 
         self.assertEqual([m.depot_id for m in self.cdn.get_manifests(1)], [1004])
         self.assertEqual([m.depot_id for m in self.cdn.get_manifests(2)], [1004, 4021])
+
+    def test_workshop_item_errors(self):
+        self.steam.send_um_and_wait.return_value = None
+
+        with self.assertRaises(SteamError) as cm:
+            self.cdn.get_manifest_for_workshop_item(123)
+
+        self.assertEqual(cm.exception.eresult, EResult.Timeout)
+
+        details = SimpleNamespace(result=EResult.OK, hcontent_file=5, consumer_appid=4000)
+        self.steam.send_um_and_wait.return_value = SimpleNamespace(
+            header=SimpleNamespace(eresult=EResult.OK),
+            body=SimpleNamespace(publishedfiledetails=[details]),
+        )
+        self.cdn.get_manifest_request_code.side_effect = SteamError('No access', EResult.AccessDenied)
+
+        with self.assertRaises(ManifestError) as cm:
+            self.cdn.get_manifest_for_workshop_item(123)
+
+        self.assertEqual((cm.exception.app_id, cm.exception.depot_id, cm.exception.manifest_gid), (4000, 4000, 5))
+        self.assertEqual(cm.exception.eresult, EResult.AccessDenied)

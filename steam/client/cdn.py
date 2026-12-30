@@ -998,7 +998,7 @@ class CDNClient:
             'language': 0
         }, timeout=7)
 
-        if resp.header.eresult != EResult.OK:
+        if resp is not None and resp.header.eresult != EResult.OK:
             raise SteamError(resp.header.error_message or 'No message', resp.header.eresult)
 
         wf = None if resp is None else resp.body.publishedfiledetails[0]
@@ -1015,7 +1015,7 @@ class CDNClient:
             manifest_code = self.get_manifest_request_code(app_id, ws_app_id, int(wf.hcontent_file))
             manifest = self.get_manifest(app_id, ws_app_id, wf.hcontent_file, manifest_request_code=manifest_code)
         except SteamError as exc:
-            return ManifestError("Failed to acquire manifest", app_id, depot_id, manifest_gid, exc)
+            raise ManifestError("Failed to acquire manifest", app_id, ws_app_id, wf.hcontent_file, exc)
 
         manifest.name = wf.title
         return manifest
