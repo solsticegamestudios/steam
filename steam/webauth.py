@@ -396,7 +396,7 @@ class WebAuth:
                 )
             except LoginIncorrect:
                 prompt = ("Enter password for %s: " if not password else "Invalid password for %s. Enter password:")
-                password = getpass(prompt % repr(username))
+                password = getpass(prompt % repr(username or self.username))
                 continue
             except TwoFactorCodeRequired:
                 # 2FA handling

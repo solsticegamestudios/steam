@@ -142,6 +142,14 @@ class WACase(unittest.TestCase):
         user.login(code='CODE1')
         self.assertTrue(user.logged_on)
 
+    @mock.patch('steam.webauth.getpass', side_effect=KeyboardInterrupt)
+    def test_cli_login_prompt(self, getpass_mock):
+        for user, username in ((wa.WebAuth('testuser'), ''), (wa.WebAuth(), 'testuser')):
+            with self.assertRaises(KeyboardInterrupt):
+                user.cli_login(username)
+
+            getpass_mock.assert_called_with("Enter password for 'testuser': ")
+
     @vcr.use_cassette('vcr/webauth_user_pass_only_fail.yaml', mode='none', serializer='yaml')
     def test_login_user_and_pass_only_fail(self):
         with self.assertRaises(wa.LoginIncorrect):
