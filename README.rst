@@ -55,25 +55,6 @@ Installing directly from ``github`` repository:
     # without SteamClient extras
     pip install "git+https://github.com/solsticegamestudios/steam@v1.0.0#egg=steam"
 
-Vagrant
--------
-
-The repo includes a `Vagrantfile` to setup environment for experimentation and development.
-We assume you've already have ``vagrant`` and ``virtualbox`` set up.
-The VM is ``Ubuntu 16.04`` with all necessary packages installed, and virtualenv for ``python2`` and ``python3``.
-
-
-.. code:: bash
-
-    vagrant up    # spin the VM and let it setup
-    vagrant ssh
-    # for python2
-    $ source venv2/bin/activate
-    # for python3
-    $ source venv3/bin/activate
-
-
-
 Local Testing
 -------------
 
