@@ -23,7 +23,7 @@ All globals params (``key``, ``https``, ``format``, ``raw``) can be specified on
 
 .. code:: python
 
-    >>> print a.ISteamUser.ResolveVanityURL(format='vdf', raw=True, vanityurl="valve", url_type=2)
+    >>> print(api.ISteamUser.ResolveVanityURL(format='vdf', raw=True, vanityurl="valve", url_type=2))
     "response"
     {
             "steamid"       "103582791429521412"

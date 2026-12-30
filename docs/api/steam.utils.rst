@@ -6,8 +6,8 @@ utils
     :undoc-members:
     :show-inheritance:
 
-utils.appache
-------------
+utils.appcache
+--------------
 
 .. automodule:: steam.utils.appcache
     :members:

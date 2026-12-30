@@ -302,6 +302,7 @@ class SteamClient(CMClient, BuiltinBase):
         Example:
 
         .. code:: python
+
             In [1]: import steam.client, steam.webauth
             In [2]: webauth = steam.webauth.WebAuth()
             In [3]: _ = webauth.cli_login('username')

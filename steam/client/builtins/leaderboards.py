@@ -61,7 +61,7 @@ class SteamLeaderboard:
         lb = client.get_leaderboard(...)
 
         for entry in lb[:100]:  # top 100
-            print entry
+            print(entry)
     """
     ELeaderboardDataRequest = ELeaderboardDataRequest
     ELeaderboardSortMethod = ELeaderboardSortMethod

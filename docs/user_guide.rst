@@ -66,8 +66,8 @@ Here are some examples:
     >>> steam.steamid.from_url('https://steamcommunity.com/id/drunkenf00l')
     SteamID(id=8193745, type='Individual', universe='Public', instance=1)
 
-    >>> steam.steamid.steam64_from_url('http://steamcommunity.com/profiles/76561197968459473')
-    '76561197968459473'
+    >>> steam.steamid.steam64_from_url('https://steamcommunity.com/profiles/76561197968459473')
+    76561197968459473
 
 
 WebAPI
@@ -79,7 +79,7 @@ instance will fetch all available interfaces and populate the namespace.
 Obtaining a key
 ---------------
 
-Any steam user can get a key by visiting http://steamcommunity.com/dev/apikey.
+Any steam user can get a key by visiting https://steamcommunity.com/dev/apikey.
 The only requirement is that the user has verified their email.
 Then the key can be used on the ``public`` WebAPI. See :class:`steam.webapi.APIHost`
 
@@ -98,11 +98,11 @@ Calling an endpoint
     # instance.<interface>.<method>
     >>> api.ISteamWebAPIUtil.GetServerInfo()
     >>> api.call('ISteamWebAPIUtil.GetServerInfo')
-    {u'servertimestring': u'Sun Jul 05 22:37:25 2015', u'servertime': 1436161045}
+    {'servertimestring': 'Sun Jul 05 22:37:25 2015', 'servertime': 1436161045}
 
     >>> api.ISteamUser.ResolveVanityURL(vanityurl="valve", url_type=2)
     >>> api.call('ISteamUser.ResolveVanityURL', vanityurl="valve", url_type=2)
-    {u'response': {u'steamid': u'103582791429521412', u'success': 1}}
+    {'response': {'steamid': '103582791429521412', 'success': 1}}
 
     # call a specific version of the method
     >>> api.ISteamUser.ResolveVanityURL_v1(vanityurl="valve", url_type=2)
@@ -160,13 +160,20 @@ The library comes with some Steam client features implemented, see :doc:`api/ste
 CLI example
 -----------
 
-In this example, the user will be prompted for credential and once logged in will the account name.
+In this example, the user will be prompted for their credentials, and once logged in, we print some info about the account.
 After that we logout.
+
+:class:`WebAuth <steam.webauth.WebAuth>` handles the prompts and gives us a ``refresh_token`` for :class:`.SteamClient`.
+You can save the ``refresh_token`` to login again later without any prompts.
 
 .. code:: python
 
     from steam.client import SteamClient
     from steam.enums.emsg import EMsg
+    from steam.webauth import WebAuth
+
+    webauth = WebAuth()
+    webauth.cli_login(input("Steam user: "))
 
     client = SteamClient()
 
@@ -174,7 +181,7 @@ After that we logout.
     def print_vac_status(msg):
         print("Number of VAC Bans: %s" % msg.body.numBans)
 
-    client.cli_login()
+    client.login(webauth.username, access_token=webauth.refresh_token)
 
     print("Logged on as: %s" % client.user.name)
     print("Community profile: %s" % client.steam_id.community_url)
@@ -184,7 +191,7 @@ After that we logout.
 
     client.logout()
 
-You can find more examples at https://github.com/ValvePython/steam/tree/master/recipes
+You can find more examples at https://github.com/solsticegamestudios/steam/tree/master/recipes
 
 Sending a message
 -----------------
@@ -204,11 +211,11 @@ Example of sending a protobuf message and handling the response.
     resp = client.send_message_and_wait(message, EMsg.ClientAddFriendResponse)
 
     if resp.eresult == EResult.OK:
-        print "Send a friend request to %s (%d)" % (repr(resp.body.persona_name_added),
-                                                   resp.body.steam_id_added,
-                                                   )
+        print("Send a friend request to %s (%d)" % (repr(resp.persona_name_added),
+                                                   resp.steam_id_added,
+                                                   ))
     else:
-        print "Error: %s" % EResult(resp.eresult)
+        print("Error: %s" % repr(EResult(resp.eresult)))
 
 
 Alternatively, a callback can be registered to handle the response event every time.
@@ -259,6 +266,7 @@ Web Authentication
 
 There are currently two paths for gaining access to steam websites.
 Either using :class:`WebAuth <steam.webauth.WebAuth>`, or via a :meth:`SteamClient.get_web_session() <steam.client.builtins.web.Web.get_web_session>` instance.
+``get_web_session()`` only works if you logged in with a ``refresh_token``, like in the `CLI example`_.
 
 .. code:: python
 

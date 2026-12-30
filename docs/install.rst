@@ -1,52 +1,37 @@
 Installation Details
 ====================
 
-Linux
------
+You need Python 3.8 or newer and `git <https://git-scm.com/downloads>`_.
 
-Steps assume that ``python`` and ``pip`` are already installed.
-
-1. Install dependencies (see sections below)
-2. Run ``pip install steam``
+``steam[client]`` includes everything for ``SteamClient`` and ``CDNClient``.
+If you don't use those, install ``steam`` instead.
 
 .. note::
-    Consider using `virtualenv <https://virtualenv.pypa.io>`_
-    in order to keep you system packages untouched.
+    These steps use a virtual environment in order to keep your system packages untouched.
+    See the `Python documentation <https://docs.python.org/3/library/venv.html>`_ for details.
+
+
+Linux / macOS
+-------------
+
+.. code:: bash
+
+    python3 -m venv env
+    source env/bin/activate
+    pip install "steam[client] @ git+https://github.com/solsticegamestudios/steam"
+
+.. note::
+    On macOS with Python 3.9-3.11, installing takes a few minutes because ``gevent`` has to be compiled.
 
 
 Windows
 -------
 
-Cygwin
-^^^^^^
+1. Download & install Python from https://www.python.org/downloads/windows/
+2. Run this in PowerShell
 
-1. Download cygwin installer from https://cygwin.com/install.html
+.. code:: powershell
 
-2. During the setup select these additional packages
-    - ``python3``
-    - ``python3-setuptools``
-
-4. Install pip
-    - Open cygwin terminal
-    - Run ``easy_install-3.4 pip``
-
-3. Run ``pip install steam``
-
-.. note::
-    Consider using `virtualenv <https://virtualenv.pypa.io>`_
-    in order to keep you system packages untouched.
-
-.. note::
-    Installation may take a while as a number of dependecies will be compiled
-
-
-Native Python
-^^^^^^^^^^^^^
-
-1. Download & install python 3.5 from https://www.python.org/downloads/windows/
-
-.. note::
-    Installing for all users will require administrator rights
-
-2. Then from ``cmd`` run ``pip install steam``
-
+    py -m venv env
+    env\Scripts\activate
+    pip install "steam[client] @ git+https://github.com/solsticegamestudios/steam"

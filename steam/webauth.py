@@ -23,32 +23,21 @@ Example usage:
 
     import steam.webauth as wa
 
-    user = wa.WebAuth('username')
+    user = wa.WebAuth()
 
     # At a console, cli_login can be used to easily perform all login steps
-    session = user.cli_login('password')
+    session = user.cli_login('username')
     session.get('https://store.steampowered.com/account/history')
 
-    # Or the login steps be implemented for other situation like so
+    # Or the login steps can be implemented for other situations like so
     try:
-        user.login('password')
-    except (wa.CaptchaRequired, wa.LoginIncorrect) as exp:
-        if isinstance(exp, LoginIncorrect):
-            # ask for new password
-        else:
-            password = self.password
-
-        if isinstance(exp, wa.CaptchaRequired):
-            print user.captcha_url
-            # ask a human to solve captcha
-        else:
-            captcha = None
-
-        user.login(password=password, captcha=captcha)
-    except wa.EmailCodeRequired:
-        user.login(email_code='ZXC123')
+        user.login('username', 'password')
+    except wa.LoginIncorrect:
+        pass  # ask for new password
+    except wa.TooManyLoginFailures:
+        pass  # wait before trying again
     except wa.TwoFactorCodeRequired:
-        user.login(twofactor_code='ZXC123')
+        user.login(code='ZXC123')  # from the Steam app or the email
 
     user.session.get('https://store.steampowered.com/account/history/')
 

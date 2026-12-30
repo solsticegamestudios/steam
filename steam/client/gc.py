@@ -20,7 +20,7 @@ Example implementation of Dota 2 GC client with inheritance.
             if emsg == 4004: # EMsgGCClientWelcome
                 message = myDotaModule.gcsdk_gcmessages_pb2.CMsgClientWelcome()
                 message.ParseFromString(body)
-                print message
+                print(message)
 
         def send_hello(self):
             header = GCMsgHdrProto(4006)  # EMsgGCClientHello
@@ -30,7 +30,7 @@ Example implementation of Dota 2 GC client with inheritance.
     client = SteamClient()
     dota = ExampleDotaClient(client)
 
-    client.login()
+    client.login(username, access_token=refresh_token)
     client.games_played([570])
     dota.send_hello()
 

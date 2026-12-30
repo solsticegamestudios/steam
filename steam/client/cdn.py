@@ -9,6 +9,7 @@ Initializing :class:`.CDNClient` requires a logged in :class:`.SteamClient` inst
     See example below
 
 .. code:: python
+
     import steam.monkey
     steam.monkey.patch_minimal()
 
@@ -16,7 +17,7 @@ Initializing :class:`.CDNClient` requires a logged in :class:`.SteamClient` inst
     from steam.client.cdn import CDNClient
 
     mysteam = SteamClient()
-    mysteam.cli_login()
+    mysteam.login(username, access_token=refresh_token)  # or anonymous_login()
     ...
     mycdn = CDNClient(mysteam)
 

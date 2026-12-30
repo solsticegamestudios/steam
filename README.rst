@@ -39,7 +39,7 @@ Like using the command line? Try `steamctl <https://github.com/ValvePython/steam
 Install
 -------
 
-For system specific details, see `Installation Details <http://steam.readthedocs.io/en/latest/install.html>`_.
+For system specific details, see `Installation Details <docs/install.rst>`_.
 
 **WARNING:** Only ValvePython's (out of date) version is on PyPI.
 
@@ -48,12 +48,12 @@ Installing directly from ``github`` repository:
 .. code:: bash
 
     # cutting edge from master
-    pip install "git+https://github.com/solsticegamestudios/steam#egg=steam"
+    pip install "steam[client] @ git+https://github.com/solsticegamestudios/steam"
 
-    # specific version tag (e.g. v1.0.0)
-    pip install "git+https://github.com/solsticegamestudios/steam@v1.0.0#egg=steam[client]"
+    # specific version tag (e.g. v2.0.0-alpha1)
+    pip install "steam[client] @ git+https://github.com/solsticegamestudios/steam@v2.0.0-alpha1"
     # without SteamClient extras
-    pip install "git+https://github.com/solsticegamestudios/steam@v1.0.0#egg=steam"
+    pip install "steam @ git+https://github.com/solsticegamestudios/steam@v2.0.0-alpha1"
 
 Local Testing
 -------------
@@ -69,7 +69,7 @@ To run for specific version, setup a virtual environment
 .. code:: bash
 
     virtualenv -p python3 py3
-    source py3/bin/active
+    source py3/bin/activate
     make init
     make test
 

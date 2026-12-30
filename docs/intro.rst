@@ -9,7 +9,7 @@ Intro - steam |version|
 
 A python module for interacting with various parts of Steam_.
 
-Supports Python ``2.7+`` and ``3.4+``.
+Supports Python ``3.8-3.15`` and PyPy ``3.11-3.12``.
 
 Features
 ========
@@ -24,7 +24,7 @@ Features
 
 Checkout the :doc:`user_guide` for examples, or the :doc:`api/steam` for details.
 
-For questions, issues, or general curiosity, visit the repo at `https://github.com/ValvePython/steam <https://github.com/ValvePython/steam>`_.
+For questions, issues, or general curiosity, visit the repo at `https://github.com/solsticegamestudios/steam <https://github.com/solsticegamestudios/steam>`_.
 
 Like using the command line? Try `steamctl <https://github.com/ValvePython/steamctl>`_ tool
 
@@ -33,20 +33,15 @@ Quick install
 
 For system specific details, see :doc:`install`.
 
-Install latest version from PYPI::
+.. warning::
+    Only ValvePython's (out of date) version is on PyPI.
 
-    # with SteamClient dependecies
-    pip install -U steam[client]
-
-    # without (only when using parts that do no rely on gevent, and protobufs)
-    pip install -U steam
-
-Install the current dev version from ``github``::
+Install directly from the ``github`` repository::
 
     # cutting edge from master
-    pip install git+https://github.com/ValvePython/steam#egg=steam
+    pip install "steam[client] @ git+https://github.com/solsticegamestudios/steam"
 
-    # specific version tag (e.g. v1.0.0)
-    pip install git+https://github.com/ValvePython/steam@v1.0.0#egg=steam[client]
-    # without SteamClient extras
-    pip install git+https://github.com/ValvePython/steam@v1.0.0#egg=steam
+    # specific version tag (e.g. v2.0.0-alpha1)
+    pip install "steam[client] @ git+https://github.com/solsticegamestudios/steam@v2.0.0-alpha1"
+    # without SteamClient extras (only when using parts that do not rely on gevent and protobufs)
+    pip install "steam @ git+https://github.com/solsticegamestudios/steam@v2.0.0-alpha1"

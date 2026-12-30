@@ -68,7 +68,7 @@ release = __version__
 #
 # This is also used if you do content translation via gettext catalogs.
 # Usually you set "language" from the command line for these cases.
-language = None
+language = 'en'
 
 # There are two options for replacing |today|: either, you set today to some
 # non-false value, then it is used:
@@ -292,9 +292,9 @@ texinfo_documents = [
 # LINK PYTHON DOCS
 
 intersphinx_mapping = {
-    'python': ('https://docs.python.org/3.6', None),
-    'gevent': ('http://www.gevent.org', None),
-    'requests': ('https://2.python-requests.org/en/master/', None),
+    'python': ('https://docs.python.org/3', None),
+    'gevent': ('https://www.gevent.org', None),
+    'requests': ('https://requests.readthedocs.io/en/latest', None),
     }
 
 # AUTODOC
