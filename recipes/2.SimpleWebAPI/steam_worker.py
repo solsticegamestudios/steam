@@ -96,11 +96,11 @@ class SteamWorker:
                                            },
                                            timeout=10
                                            )
-        return proto_to_dict(resp) or {}
+        return proto_to_dict(resp) if resp else {}
 
     def get_player_count(self, appid):
         resp = self.steam.send_job_and_wait(MsgProto(EMsg.ClientGetNumberOfCurrentPlayersDP),
                                            {'appid': appid},
                                            timeout=10
                                            )
-        return proto_to_dict(resp) or {}
+        return proto_to_dict(resp) if resp else {}

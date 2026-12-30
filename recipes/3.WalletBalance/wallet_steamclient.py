@@ -1,6 +1,9 @@
 from steam.client import SteamClient, EMsg
-from steam.enums import EResult, ECurrencyCode
+from steam.enums import ECurrencyCode
+from steam.webauth import WebAuth
 
+webauth = WebAuth()
+webauth.cli_login(input("Steam user: "))
 client = SteamClient()
 
 @client.on(EMsg.ClientWalletInfoUpdate)
@@ -11,5 +14,5 @@ def print_balance(msg):
                                                        ECurrencyCode(msg.body.currency).name
                                                        ))
 
-client.cli_login()
+client.login(webauth.username, access_token=webauth.refresh_token)
 client.disconnect()

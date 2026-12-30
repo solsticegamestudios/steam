@@ -20,9 +20,9 @@ Let's run the app:
     2016-11-01 00:00:01,000 | SimpleWebAPI | Simple Web API recipe
     2016-11-01 00:00:02,000 | SimpleWebAPI | ------------------------------
     2016-11-01 00:00:03,000 | SimpleWebAPI | Starting Steam worker...
-    Username: myusername
-    Password:
-    2016-11-01 00:00:04,000 | Steam Worker | Connected to (u'1.2.3.4', 27018)
+    Steam user: myusername
+    Enter password for 'myusername':
+    2016-11-01 00:00:04,000 | Steam Worker | Connected to ('1.2.3.4', 27018)
     2016-11-01 00:00:05,000 | SimpleWebAPI | Starting HTTP server...
     2016-11-01 00:00:06,000 | Steam Worker | ------------------------------
     2016-11-01 00:00:07,000 | Steam Worker | Logged on as: FriendlyGhost

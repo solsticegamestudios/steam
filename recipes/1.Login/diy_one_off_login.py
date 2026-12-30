@@ -15,9 +15,7 @@ webauth = wa.WebAuth()
 try:
     webauth.login(**LOGON_DETAILS)
 except wa.TwoFactorCodeRequired:
-    webauth.login(code=input("Enter SteamGuard Code: "))
-except wa.EmailCodeRequired:
-    webauth.login(code=input("Enter Email Code: "))
+    webauth.login(code=input("Enter SteamGuard or Email Code: "))
 
 client = SteamClient()
 
