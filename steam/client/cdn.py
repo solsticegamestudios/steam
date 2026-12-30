@@ -471,6 +471,7 @@ class CDNClient:
         self.beta_passwords = {}         #: beta branch decryption keys
         self.licensed_app_ids = set()    #: app_ids that the SteamClient instance has access to
         self.licensed_depot_ids = set()  #: depot_ids that the SteamClient instance has access to
+        self.free_app_ids = set()        #: app_ids that don't need a license (ex. dedicated servers)
 
         if not self.servers:
             self.fetch_content_servers()
@@ -482,6 +483,7 @@ class CDNClient:
         self.manifests.clear()
         self.app_depots.clear()
         self.beta_passwords.clear()
+        self.free_app_ids.clear()
 
     def load_licenses(self):
         """Read licenses from SteamClient instance, required for determining accessible content"""
@@ -795,7 +797,11 @@ class CDNClient:
 
     def get_app_depot_info(self, app_id):
         if app_id not in self.app_depots:
-            self.app_depots[app_id] = self.steam.get_product_info([app_id])['apps'][app_id]['depots']
+            app_info = self.steam.get_product_info([app_id])['apps'][app_id]
+            self.app_depots[app_id] = app_info['depots']
+
+            if int(app_info.get('common', {}).get('freetodownload', 0)):
+                self.free_app_ids.add(app_id)
         return self.app_depots[app_id]
 
     def has_license_for_depot(self, depot_id):
@@ -886,7 +892,7 @@ class CDNClient:
                 continue
 
             # if we have no license for the depot, no point trying as we won't get depot_key
-            if not self.has_license_for_depot(depot_id):
+            if app_id not in self.free_app_ids and not self.has_license_for_depot(depot_id):
                 self._LOG.debug("No license for depot %s (%s). Skipped",
                                 repr(depot_info.get('name', depot_id)),
                                 depot_id,
