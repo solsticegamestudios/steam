@@ -6,6 +6,7 @@ import requests
 
 from steam import webauth as wa
 from steam.enums import EResult
+from steam.enums.proto import EAuthSessionGuardType
 from steam.guard import SteamAuthenticator
 
 class WACase(unittest.TestCase):
@@ -84,6 +85,62 @@ class WACase(unittest.TestCase):
 
             self.assertIs(type(cm.exception), error)
             self.assertIn(eresult.name, str(cm.exception))
+
+    @mock.patch('steam.webauth.WebAuth._encrypt_password', return_value=('', 0))
+    @mock.patch('steam.webauth.WebAuth.send_api_request')
+    def test_login_codes(self, api_mock, _):
+        def steam(data, interface, method, version):
+            if method == 'BeginAuthSessionViaCredentials':
+                logins.append(data['account_name'])
+                accepted.clear()
+                return {'response': {'client_id': '1', 'request_id': 'A', 'steamid': '76561197960287930',
+                                     'allowed_confirmations': [{'confirmation_type': int(guard_type)}]}}
+            if method == 'UpdateAuthSessionWithSteamGuardCode':
+                # Every login has its own code
+                accepted.append(data['code'] == 'CODE%d' % len(logins) and data['code_type'] == guard_type)
+            if method == 'PollAuthSessionStatus' and any(accepted):
+                return {'response': {'refresh_token': 'B'*16, 'access_token': 'A'*16}}
+            return {'response': {}}
+
+        api_mock.side_effect = steam
+
+        # A code from an email has to finish the login that sent it
+        logins, accepted, guard_type = [], [], EAuthSessionGuardType.EmailCode
+        user = wa.WebAuth()
+
+        with self.assertRaises(wa.TwoFactorCodeRequired):
+            user.login('testuser', 'testpass')
+        with self.assertRaises(wa.TwoFactorCodeRequired):
+            user.login(code='WRONG')
+
+        user.login(code='CODE1')
+        self.assertTrue(user.logged_on)
+        self.assertEqual(logins, ['testuser'])
+
+        # A different account needs a login of its own
+        logins, accepted = [], []
+        user = wa.WebAuth()
+
+        with self.assertRaises(wa.TwoFactorCodeRequired):
+            user.login('testuser', 'testpass')
+        with self.assertRaises(wa.TwoFactorCodeRequired):
+            user.login('otheruser', 'testpass', code='CODE1')
+
+        user.login(code='CODE2')
+        self.assertEqual(logins, ['testuser', 'otheruser'])
+
+        logins, accepted = [], []
+        user = wa.WebAuth('testuser', 'testpass')
+
+        self.assertIs(user.login(email_required=True)('CODE1'), user.session)
+        self.assertTrue(user.logged_on)
+
+        # A code from the Steam app can go in right away
+        logins, accepted, guard_type = [], [], EAuthSessionGuardType.DeviceCode
+        user = wa.WebAuth('testuser', 'testpass')
+
+        user.login(code='CODE1')
+        self.assertTrue(user.logged_on)
 
     @vcr.use_cassette('vcr/webauth_user_pass_only_fail.yaml', mode='none', serializer='yaml')
     def test_login_user_and_pass_only_fail(self):

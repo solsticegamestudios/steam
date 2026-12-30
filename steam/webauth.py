@@ -139,6 +139,7 @@ class WebAuth:
         self.steam_id = None
         self.client_id = None
         self.request_id = None
+        self.allowed_confirmations = []
         self.refresh_token = None
         self.access_token = None
         self.session_id = None
@@ -288,19 +289,12 @@ class WebAuth:
               email_required=False):
         """Log in user by new Steam API
 
-        If user has no need 2FA, this function will just  log in user.
-        If 2FA SteamGuard code needed, when user can provide it just
-        with guard.SteamAuthenticator.get_code like it always was.
+        If Steam needs a code, this raises :class:`TwoFactorCodeRequired`.
+        Call it again with just the ``code`` to finish logging in.
+        It doesn't matter if the code is from the Steam app, :meth:`.SteamAuthenticator.get_code`, or an email.
 
-        If Email code is required, when user can provide email_required.
-        If email_required was provided, when this function only setup auth
-        and return new function.
-
-        this function will receive email code. Once email code will be provided
-        authentication process will be complete.
-        If wrong code provided in this new function, when error will be raised.
-        And new code will be waited.
-
+        With ``email_required``, this returns a function that takes the code from the email instead.
+        If the code is wrong, the function raises an error and you can call it again.
         """
         if self.logged_on:
             return self.session
@@ -310,16 +304,33 @@ class WebAuth:
 
         if username == '' or password == '':
             raise LoginIncorrect("Username or password is provided empty!")
+
+        same_account = username == self.username and password == self.password
+        self.username = username
+        self.password = password
+
+        if code and same_account and EAuthSessionGuardType.EmailCode in self.allowed_confirmations:
+            # Finish the last login instead of starting a new one, otherwise Steam sends another email
+            self._update_login_token(code, EAuthSessionGuardType.EmailCode)
         else:
-            self.username = username
-            self.password = password
+            self._startLoginSession()
 
-        self._startLoginSession()
-
-        if code:
-            self._update_login_token(code)
+            if code:
+                self._update_login_token(code)
 
         if email_required:
+            def end_login(email_code: str):
+                self._update_login_token(email_code,
+                                         EAuthSessionGuardType.EmailCode)
+                self._pollLoginStatus()
+                self._finalizeLogin()
+                return self.session
+
+            # Steam already sent the email, unless it's a browser login
+            if (EAuthSessionGuardType.EmailCode in self.allowed_confirmations
+                    and self.platform_type != EAuthTokenPlatformType.WebBrowser):
+                return end_login
+
             # We do another request, which force steam to send email code
             # (otherwise code just not sent).
 
@@ -338,12 +349,6 @@ class WebAuth:
 
             if res.get('result') == 8:
                 # This usually mean code sent now.
-                def end_login(email_code: str):
-                    self._update_login_token(email_code,
-                                             EAuthSessionGuardType.EmailCode)
-                    self._pollLoginStatus()
-                    self._finalizeLogin()
-                    return self.session
                 return end_login
             if res.get('result') == 29:
                 # This code 100% means some data not valid
